@@ -4,5 +4,11 @@ Public working copy of the MAWRID Android build project.
 
 The original private repository remains unchanged.
 
+## التوثيق
 
-سجل كل التعديلات: [CHANGELOG.md](CHANGELOG.md)
+| الملف | المحتوى |
+|---|---|
+| [CHANGELOG.md](CHANGELOG.md) | سجل كل التغييرات، مرتّب بالتاريخ والنوع |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | طريقة عمل الإضافات، وجدول الملفات، وطريقة إزالة أي تعديل |
+| [docs/QA-CHECKLIST.md](docs/QA-CHECKLIST.md) | ما يحتاج تجربة على هاتف حقيقي |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | خطة التطوير، والخطوة التالية، والأعمال المعلّقة على الخادم |
