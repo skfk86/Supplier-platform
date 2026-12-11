@@ -46,7 +46,7 @@
 .v2b.mw-otps .mw-code-note{font-size:12.5px;margin-top:8px}
 
 /* ---------- قائمة طلباتي: الطلب المقبول من المورد ---------- */
-.panel.so.bx.mw-acc{border:1.5px solid var(--g,#0a7d57);box-shadow:0 6px 18px rgba(5,86,61,.10)}
+.panel.so.bx.mw-acc{--mw:var(--g,#05563D);--mw-l:var(--g-l,#E8F3EE);border:1.5px solid var(--g,#0a7d57);box-shadow:0 6px 18px rgba(5,86,61,.10)}
 .mw-acc-rb{display:flex;gap:10px;align-items:center;margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,var(--g,#0a7d57),var(--g-d,#05563D));color:#fff}
 .mw-acc-rb b{display:block;font-size:14px}
 .mw-acc-rb small{display:block;font-size:12px;opacity:.9;line-height:1.5}

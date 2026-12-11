@@ -45,3 +45,8 @@
 @keyframes mw-step{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mw) 45%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
 @keyframes mw-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.mw-wait *,.mw-wait *::before{animation:none!important}.mw-ring:nth-child(1){opacity:.25;transform:scale(.9)}}
+
+/* صفحة تفاصيل الطلب */
+.mw-od-wait{margin:0 0 12px;padding:0;overflow:hidden}
+.mw-od-wait .mw-body{padding:24px 16px 18px}
+.mw-tot-note{margin-top:6px}
