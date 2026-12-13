@@ -13,3 +13,4 @@ The original private repository remains unchanged.
 | [docs/QA-CHECKLIST.md](docs/QA-CHECKLIST.md) | ما يحتاج تجربة على هاتف حقيقي |
 | [docs/DB-AUDIT.md](docs/DB-AUDIT.md) | فحص قاعدة البيانات، وملفات SQL للفحص والإصلاح في `docs/sql/` |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | خطة التطوير، والخطوة التالية، والأعمال المعلّقة على الخادم |
+| [docs/PHASE1-PAYMENTS.md](docs/PHASE1-PAYMENTS.md) | المرحلة 1: رمز الدفع ومنع تكرار الإيصال، وملفات SQL الخاصة بها |

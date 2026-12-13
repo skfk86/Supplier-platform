@@ -29,7 +29,7 @@
 
 ## ترتيب التحميل
 
-`mawrid-wait` ← `mawrid-nav` ← `mawrid-ntf` ← `mawrid-cats` ← `mawrid-acct` ← `mawrid-ui3` ← `mawrid-fin` ← `mawrid-clar` ← `mawrid-chat`
+`mawrid-wait` ← `mawrid-nav` ← `mawrid-ntf` ← `mawrid-cats` ← `mawrid-acct` ← `mawrid-ui3` ← `mawrid-fin` ← `mawrid-clar` ← `mawrid-chat` ← `mawrid-pay`
 
 الترتيب مهم لأن بعض الإضافات تغلّف دالة سبق أن غلّفتها إضافة قبلها.
 
@@ -46,6 +46,7 @@
 | `mawrid-fin` | النشاط المالي في المحفظة | تغليف |
 | `mawrid-clar` | توضيحات: محفظة المشتري، قائمة "إرسال إلى"، شريط الأقسام، زر "إلغاء الطلب" | تغليف |
 | `mawrid-chat` | تحسين شكل شاشة الدردشة ورسائل البدء السريعة | CSS ومراقبة |
+| `mawrid-pay` | رمز الدفع عند المشتري، ورمز الدفع وتحذير التكرار عند الإدارة (المرحلة 1). يعمل فقط بعد تطبيق `phase1-payments.sql` | مراقبة واستدعاء RPC |
 
 ### ملفات أصلية (أندرويد)
 
@@ -70,6 +71,9 @@
 | إخفاء حسابات التجربة من قائمة "إرسال إلى" | المتغير `TEST` في `mawrid-clar.v1.js` |
 | نصوص زر الإلغاء ونوافذه | القائمة `TX` في `mawrid-clar.v1.js` |
 | رسائل البدء السريع في الدردشة | `quickStarts()` في `mawrid-chat.v1.js` |
+| نص بطاقة رمز الدفع | `codeCard()` في `mawrid-pay.v1.js` |
+| نصوص تحذير التكرار للإدارة | `decorate()` في `mawrid-pay.v1.js` |
+| صيغة رمز الدفع والحروف المستخدمة | `_mawrid_new_payment_code()` في `docs/sql/phase1-payments.sql` |
 
 ## الأمان
 
