@@ -44,13 +44,32 @@
 .mc-at .x{transition:transform .14s ease}
 .mc-at .x:active{transform:scale(.9)}
 
+/* inquiry conversations (no order yet) */
+.mc-ctx.mw-inq-ctx{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.mw-inq-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+ background:var(--pt-l);color:var(--pt-d);font-weight:700;font-size:12px;border:1px solid var(--pt)}
+.mw-inq-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pt);animation:mwTalkPulse 2.4s ease-in-out infinite}
+.mw-inq-sub{font-size:12px;color:var(--mut)}
+.mw-inq-tag{margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;
+ background:var(--pt-l);color:var(--pt-d);white-space:nowrap}
+.mc-st.mw-inq-empty{animation:mwTalkIn .32s cubic-bezier(.2,.8,.2,1) both}
+.mw-inq-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;max-width:420px;margin-inline:auto}
+.mw-inq-chip{border:1px solid var(--line);background:var(--w);color:var(--ink);border-radius:999px;
+ padding:8px 14px;font:inherit;font-size:13px;line-height:1.4;cursor:pointer;text-align:start;
+ box-shadow:0 4px 12px -10px rgba(0,0,0,.35);transition:transform .14s ease,border-color .2s ease,background-color .2s ease;
+ animation:mwTalkIn .3s cubic-bezier(.2,.8,.2,1) both;-webkit-tap-highlight-color:transparent}
+.mw-inq-chip:hover{border-color:var(--pt)}
+.mw-inq-chip:active{transform:scale(.96);background:var(--pt-l)}
+.mw-inq-chip:focus-visible{outline:2px solid var(--pt);outline-offset:2px}
+
 @keyframes mwTalkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes mwTalkPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes mwTalkFade{from{opacity:0}to{opacity:1}}
 @keyframes mwTalkSpin{to{transform:rotate(360deg)}}
+@keyframes mwTalkPulse{0%,100%{opacity:1}50%{opacity:.35}}
 
 @media (prefers-reduced-motion:reduce){
- .btn.mw-talk,.mw-talk-hint,.mc-ims,.mc-pdf,.mc-im img,.mc-at{animation:none}
+ .btn.mw-talk,.mw-talk-hint,.mc-ims,.mc-pdf,.mc-im img,.mc-at,.mc-st.mw-inq-empty,.mw-inq-chip,.mw-inq-pill::before{animation:none}
  .mw-talk.is-busy .mw-talk-ic{animation-duration:1.6s}
- .btn.mw-talk:active,.mc-im:active,.mc-pdf:active,.mc-at .x:active{transform:none}
+ .btn.mw-talk:active,.mc-im:active,.mc-pdf:active,.mc-at .x:active,.mw-inq-chip:active{transform:none}
 }

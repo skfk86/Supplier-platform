@@ -90,6 +90,17 @@
   function patch(A) {
     if (!A || A.__mwTalk) return false;
     A.__mwTalk = 1;
+    var oList = A.listConversations, oOne = A.getConversation;
+    if (typeof oList === "function") {
+      A.listConversations = function () {
+        return Promise.resolve(oList.apply(A, arguments)).then(function (r) { note(r && r.items); return r; });
+      };
+    }
+    if (typeof oOne === "function") {
+      A.getConversation = function () {
+        return Promise.resolve(oOne.apply(A, arguments)).then(function (c) { note(c ? [c] : []); return c; });
+      };
+    }
     var oSend = A.sendMessage, oGet = A.getMessages, oAfter = A.getMessagesAfter, oUp = A.uploadAttachment;
     var cls = typeof A._cls === "function" ? A._cls : function (e) { return e; };
     var sha = typeof A._sha256 === "function" ? A._sha256 : null;
@@ -157,6 +168,89 @@
   }
 
   function tryPatch() { return patch(window.MadadChatSBA); }
+
+  /* ---------- inquiry conversations: right wording and look ---------- */
+  var INQ = {};
+  function note(items) {
+    if (!items || !items.length) return;
+    var hit = false;
+    for (var i = 0; i < items.length; i++) {
+      var c = items[i];
+      if (c && c.id != null && (c.kind === "inquiry" || (c.orderId == null && c.order_id == null))) {
+        if (!INQ[String(c.id)]) { INQ[String(c.id)] = 1; hit = true; }
+      }
+    }
+    if (hit) sched();
+  }
+  function openId() {
+    var m = /^#\/?chat\/([^/?#]+)/.exec(String(location.hash || ""));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function dressThread() {
+    var id = openId();
+    if (!id || !INQ[id]) return;
+    var t = document.getElementById("mcThread") || document;
+    var ctx = t.querySelector(".mc-ctx");
+    if (ctx && !ctx.querySelector(".mw-inq-pill")) {
+      ctx.classList.add("mw-inq-ctx");
+      while (ctx.firstChild) ctx.removeChild(ctx.firstChild);
+      ctx.appendChild(el("span", "mw-inq-pill", "استفسار قبل الطلب"));
+      ctx.appendChild(el("span", "mw-inq-sub", "لا يوجد طلب بعد. اتفقا هنا ثم اطلب من التطبيق."));
+    }
+    var st = t.querySelector(".mc-msgs .mc-st");
+    if (st && !st.querySelector(".mw-inq-chips")) {
+      st.classList.add("mw-inq-empty");
+      var p = st.querySelector("p");
+      var b = st.querySelector("b");
+      if (b) b.textContent = "ابدأ استفسارك";
+      if (p) p.textContent = isBuyer() ? "اسأل المورد عن أي تفصيل قبل أن تطلب. يمكنك إرفاق صور أو ملف PDF." : "هذا المشتري يستفسر قبل الطلب. رقم هاتفه وعنوانه لا يظهران في الاستفسار.";
+      if (isBuyer()) {
+        var box = el("div", "mw-inq-chips");
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", "أسئلة مقترحة");
+        for (var i = 0; i < CHIPS.length; i++) box.appendChild(chip(CHIPS[i], i));
+        st.appendChild(box);
+      }
+    }
+  }
+  var CHIPS = ["هل المنتج متوفر الآن؟", "كم السعر للكميات الكبيرة؟", "ما أقل كمية للطلب؟", "متى يمكن التوصيل، وكم تكلفته؟"];
+  function chip(t, i) {
+    var c = el("button", "mw-inq-chip", t);
+    c.type = "button";
+    c.style.animationDelay = (60 + i * 50) + "ms";
+    c.addEventListener("click", function () {
+      var ta = document.getElementById("mcTa");
+      if (!ta) return;
+      ta.value = t;
+      try { ta.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+      ta.focus();
+      try { ta.setSelectionRange(t.length, t.length); } catch (e) {}
+    });
+    return c;
+  }
+  function dressList() {
+    var rows = document.querySelectorAll('a.mc-it[href^="#chat/"]');
+    for (var i = 0; i < rows.length; i++) {
+      var a = rows[i], id = decodeURIComponent(a.getAttribute("href").slice(6));
+      if (!INQ[id] || a.querySelector(".mw-inq-tag")) continue;
+      var r2 = a.querySelector(".mc-r2");
+      if (r2) r2.appendChild(el("span", "mw-inq-tag", "استفسار"));
+    }
+    var st = document.querySelector(".mc-list .mc-st, .mc-pane-l .mc-st");
+    if (st && isBuyer() && !OFF.talk && !st.classList.contains("mw-inq-empty")) {
+      var p = st.querySelector("p"), b = st.querySelector("b");
+      if (b && b.textContent === "لا توجد محادثات بعد" && p) {
+        st.classList.add("mw-inq-empty");
+        p.textContent = "اضغط «راسل المورد» في صفحة أي مورد أو منتج لتسأله قبل الطلب، أو راسله من داخل صفقة. ستظهر محادثاتك هنا.";
+      }
+    }
+  }
 
   /* ---------- "راسل المورد" ---------- */
   var BUSY = false;
@@ -256,6 +350,7 @@
   function run() {
     tryPatch();
     try { addButtons(); } catch (e) {}
+    try { dressThread(); dressList(); } catch (e) {}
   }
   var q = false;
   function sched() { if (q) return; q = true; (window.requestAnimationFrame || setTimeout)(function () { q = false; run(); }); }
@@ -265,5 +360,5 @@
     try { new MutationObserver(sched).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  window.__mwTalk = { patch: patch, fixMessages: fixMessages, signed: SIGNED, off: OFF, addButtons: addButtons };
+  window.__mwTalk = { inq: INQ, patch: patch, fixMessages: fixMessages, signed: SIGNED, off: OFF, addButtons: addButtons };
 })();
