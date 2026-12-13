@@ -29,7 +29,7 @@
 
 ## ترتيب التحميل
 
-`mawrid-wait` ← `mawrid-nav` ← `mawrid-ntf` ← `mawrid-cats` ← `mawrid-acct` ← `mawrid-ui3` ← `mawrid-fin` ← `mawrid-clar` ← `mawrid-chat` ← `mawrid-pay`
+`mawrid-wait` ← `mawrid-nav` ← `mawrid-ntf` ← `mawrid-cats` ← `mawrid-acct` ← `mawrid-ui3` ← `mawrid-fin` ← `mawrid-clar` ← `mawrid-chat` ← `mawrid-pay` ← `mawrid-talk`
 
 الترتيب مهم لأن بعض الإضافات تغلّف دالة سبق أن غلّفتها إضافة قبلها.
 
@@ -46,7 +46,8 @@
 | `mawrid-fin` | النشاط المالي في المحفظة | تغليف |
 | `mawrid-clar` | توضيحات: محفظة المشتري، قائمة "إرسال إلى"، شريط الأقسام، زر "إلغاء الطلب" | تغليف |
 | `mawrid-chat` | تحسين شكل شاشة الدردشة ورسائل البدء السريعة | CSS ومراقبة |
-| `mawrid-pay` | رمز الدفع عند المشتري، ورمز الدفع وتحذير التكرار عند الإدارة (المرحلة 1). يعمل فقط بعد تطبيق `phase1-payments.sql` | مراقبة واستدعاء RPC |
+| `mawrid-pay` | رمز الدفع عند المشتري، ورمز الدفع وتحذير التكرار عند الإدارة (المرحلة 1، مطبّقة) | مراقبة واستدعاء RPC |
+| `mawrid-talk` | زر "راسل المورد" في صفحتي المورد والمنتج، ورفع الصور وPDF في الدردشة (المرحلة 2). يعمل فقط بعد تطبيق `phase2-chat.sql` | تعديل محوّل الدردشة، ومراقبة، واستدعاء RPC |
 
 ### ملفات أصلية (أندرويد)
 
@@ -73,6 +74,9 @@
 | رسائل البدء السريع في الدردشة | `quickStarts()` في `mawrid-chat.v1.js` |
 | نص بطاقة رمز الدفع | `codeCard()` في `mawrid-pay.v1.js` |
 | نصوص تحذير التكرار للإدارة | `decorate()` في `mawrid-pay.v1.js` |
+| نص زر "راسل المورد" ومكانه | `makeBtn()` و`addButtons()` في `mawrid-talk.v1.js` |
+| رسائل أخطاء الرفع والإرسال | `TXT` في `mawrid-talk.v1.js` |
+| مدة صلاحية رابط الملف | `TTL` في `mawrid-talk.v1.js` (ثوانٍ) |
 | صيغة رمز الدفع والحروف المستخدمة | `_mawrid_new_payment_code()` في `docs/sql/phase1-payments.sql` |
 
 ## الأمان

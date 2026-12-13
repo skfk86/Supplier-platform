@@ -1,0 +1,10 @@
+/* MAWRID chat phase 2 v1: "راسل المورد" button.
+ * Remove: delete this file, mawrid-talk.v1.js and their lines in index.html. */
+.mw-talk{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.mw-talk::before{content:"";width:16px;height:16px;flex:0 0 16px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E") center/contain no-repeat}
+.mw-talk[disabled]{opacity:.65;cursor:progress}
+.mw-talk-sup{margin-top:8px;width:100%}
+.mw-talk-pdp{margin-inline-start:8px}
+@media (max-width:520px){.mw-talk-pdp{margin-inline-start:0;margin-top:8px;width:100%}}
