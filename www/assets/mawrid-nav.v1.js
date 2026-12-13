@@ -8,11 +8,21 @@
   var L_WAL=EN?"Wallet":"المحفظة",L_MENU=EN?"Menu":"القائمة";
   function swapMore(list){for(var i=0;i<list.length;i++){if(list[i][0]==="more"){list[i]=["wallet",L_WAL];return}}}
   swapMore(BNAVS);try{swapMore(BNAVS_S)}catch(e){}
+  /* شريط المورد: اسم أقصر للعروض + تبويب الرسائل قبل المحفظة (إصلاح التصميم، بند 8) */
+  try{
+    for(var j=0;j<BNAVS_S.length;j++){
+      if(BNAVS_S[j][0]==="overview")BNAVS_S[j]=["overview",EN?"Home":"الرئيسية"];
+      if(BNAVS_S[j][0]==="rfq")BNAVS_S[j]=["rfq",EN?"Quotes":"العروض"];
+    }
+    var hasMsg=BNAVS_S.some(function(x){return x[0]==="msgs"});
+    if(!hasMsg){var wi=-1;for(var w=0;w<BNAVS_S.length;w++)if(BNAVS_S[w][0]==="wallet")wi=w;BNAVS_S.splice(wi<0?BNAVS_S.length:wi,0,["msgs",EN?"Messages":"الرسائل"])}
+  }catch(e){}
   function role(){try{return user?user.role:""}catch(e){return""}}
   function walletHash(){var r=role();return r==="supplier"?"dash/wallet":r==="admin"?"":"account/wallet"}
 
   var origGo=bnGo;
   bnGo=function(k){
+    if(k==="msgs"&&role()==="supplier"){try{moreClose(true)}catch(e){}try{openMsgs()}catch(e){go("chat")}return}
     if(k!=="wallet")return origGo(k);
     try{moreClose(true)}catch(e){}
     var u=null;try{u=user}catch(e){}
@@ -25,6 +35,8 @@
     var s=(location.hash.slice(1).split("/")[1]||"");
     var ro=role();
     if(ro==="supplier"&&r==="dash"&&/^(wallet|earnings|payout|txns)$/.test(s))return"wallet";
+    if(ro==="supplier"&&r==="v2"&&/^(sset)$/.test(s))return"wallet";
+    if(ro==="supplier"&&r==="chat")return"msgs";
     if(ro&&ro!=="supplier"&&r==="account"&&/^(wallet|refund|txns)$/.test(s))return"wallet";
     return origAct(r);
   };

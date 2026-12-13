@@ -1,0 +1,35 @@
+/* [MAWRID-UX] إصلاحات مراجعة التصميم الشاملة (ديسمبر 2026) — العرض فقط */
+
+/* ---------- A1: الأرقام ----------
+   خط IBM Plex Sans Arabic يرسم الصفر العريض قريب من "٥" العربي.
+   هنا بنستخدم خط النظام (Roboto في أندرويد) للأرقام 0-9 بس، والحروف تفضل بنفس الخط.
+   لو الخط ما اتوفّر في الجهاز، المتصفح يرجع تلقائيًا لخط التطبيق الأصلي. */
+@font-face{font-family:"MW Num";src:local("Roboto"),local("Roboto-Regular"),local("Roboto Regular"),local("Segoe UI"),local("Arial");font-weight:100 550;font-style:normal;unicode-range:U+0030-0039}
+@font-face{font-family:"MW Num";src:local("Roboto Bold"),local("Roboto-Bold"),local("Roboto Medium"),local("Segoe UI Bold"),local("Arial Bold");font-weight:551 900;font-style:normal;unicode-range:U+0030-0039}
+html:root{--font-ar:"MW Num","IBM Plex Sans Arabic",Tajawal,"Segoe UI",Tahoma,sans-serif}
+html body{font-variant-numeric:lining-nums}
+
+/* ---------- A2: زر المساعد الذكي ---------- */
+#mdai.mw-ai-off .mdai-fab{display:none!important}
+@media(max-width:820px){
+  #mdai .mdai-fab{width:40px;height:40px}
+  #mdai .mdai-fab svg{transform:scale(.9)}
+}
+#mdai .mdai-fab{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s,bottom .25s,box-shadow .2s}
+html.mw-fab-hide #mdai .mdai-fab{transform:translateY(calc(100% + 90px));opacity:0;pointer-events:none}
+html.mw-fab-hide #mdai .mdai-fab:focus-visible{transform:none;opacity:1;pointer-events:auto}
+
+/* ---------- A3: شريط الشراء في صفحة المنتج ---------- */
+.bnav{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+html.mw-pdp-bar .bnav{transform:translateY(110%)}
+@media(max-width:820px){
+  html.mw-pdp-bar .pdp-sbar{bottom:0!important;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0}
+}
+/* سعر الوحدة والإجمالي ما يتكسروا في سطرين */
+#calc .tot.pdp-tot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+#calc .pdp-tot .pdp-tu,#calc .pdp-tot .pdp-tt span,#calc .pdp-tot .pdp-tt b{white-space:nowrap}
+#calc .pdp-tot .pdp-tt{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.pdp-sbar b,.pdp-sbar .price{white-space:nowrap}
+
+/* ---------- A5: شريط المورد بستة تبويبات ---------- */
+.bnav button:first-child:nth-last-child(6),.bnav button:first-child:nth-last-child(6)~button{font-size:11px;letter-spacing:-.1px}
