@@ -33,6 +33,7 @@
   function err(msg, code, cause) { return Object.assign(new Error(msg), { code: code || "CHAT_ERROR", chat: true, cause: cause }); }
 
   /* ---------- server message errors in plain Arabic ---------- */
+  var HINT = "اسأل عن السعر أو الكمية أو التوصيل قبل الطلب. يصل للمورد إشعار برسالتك.";
   var TXT = {
     invalid_mime: "نوع الملف غير مسموح. المسموح: صور PNG أو JPG أو WEBP، أو ملف PDF.",
     invalid_size: "حجم الملف أكبر من 5 ميغابايت.",
@@ -172,9 +173,10 @@
     var D = db();
     if (!D) { say("الاتصال غير جاهز. حاول بعد لحظة.", "err"); return; }
     BUSY = true;
-    var old = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "جارٍ فتح المحادثة…";
+    btn.classList.add("is-busy");
+    btn.setAttribute("aria-busy", "true");
+    label(btn, "جارٍ فتح المحادثة…");
     Promise.resolve(D.rpc("chat_start_inquiry", { p_supplier_id: s.owner })).then(function (r) {
       var id = r && (r.conversation_id || r.id);
       if (!UUID.test(String(id || ""))) throw new Error("bad response");
@@ -184,21 +186,37 @@
       say(plain(e) || "تعذّر فتح المحادثة. حاول مرة أخرى.", "err");
     }).then(function () {
       BUSY = false;
-      if (btn.isConnected) { btn.disabled = false; btn.textContent = old; }
+      if (btn.isConnected) {
+        btn.disabled = false;
+        btn.classList.remove("is-busy");
+        btn.removeAttribute("aria-busy");
+        label(btn, "راسل المورد");
+      }
     });
+  }
+  function label(b, t) {
+    var el = b.querySelector(".mw-talk-t");
+    if (el) el.textContent = t; else b.textContent = t;
   }
   function makeBtn(s, cls) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "btn o mw-talk " + cls;
     b.setAttribute("data-mw-talk", String(s.id));
-    b.textContent = "راسل المورد";
+    var ic = document.createElement("span");
+    ic.className = "mw-talk-ic";
+    ic.setAttribute("aria-hidden", "true");
+    var tx = document.createElement("span");
+    tx.className = "mw-talk-t";
+    tx.textContent = "راسل المورد";
+    b.appendChild(ic);
+    b.appendChild(tx);
     b.setAttribute("aria-label", "راسل المورد " + (s.n || ""));
     b.addEventListener("click", function () { startChat(b, s); });
     return b;
   }
   function sweep() {
-    var old = document.querySelectorAll("[data-mw-talk]");
+    var old = document.querySelectorAll("[data-mw-talk],[data-mw-talk-hint]");
     for (var i = 0; i < old.length; i++) old[i].remove();
   }
   function routeSup() {
@@ -223,8 +241,16 @@
     if (!anchor || !anchor.parentNode) return;
     var have = anchor.parentNode.querySelector("[data-mw-talk]");
     if (have && have.getAttribute("data-mw-talk") === String(s.id)) return;
-    if (have) have.remove();
-    anchor.parentNode.insertBefore(makeBtn(s, r.where === "sup" ? "mw-talk-sup" : "mw-talk-pdp"), anchor.nextSibling);
+    sweep();
+    var b = makeBtn(s, r.where === "sup" ? "mw-talk-sup" : "mw-talk-pdp");
+    anchor.parentNode.insertBefore(b, anchor.nextSibling);
+    if (r.where === "sup") {
+      var h = document.createElement("p");
+      h.className = "mw-talk-hint";
+      h.setAttribute("data-mw-talk-hint", "");
+      h.textContent = HINT;
+      b.parentNode.insertBefore(h, b.nextSibling);
+    }
   }
 
   function run() {
