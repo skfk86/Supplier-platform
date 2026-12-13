@@ -2,7 +2,8 @@
 -- مَوْرِد — فحص المرحلة 0 (قراءة فقط)
 -- هذا الملف لا يغيّر أي شيء في قاعدة البيانات. يقرأ فقط.
 -- شغّله في Supabase: SQL Editor ← New query ← الصق ← Run
--- ثم انسخ الجدول الناتج (أو صدّره CSV) وأرسله.
+-- النتيجة صف واحد (عشان حد الـ 100 صف في محرر الموبايل).
+-- صدّرها CSV (Export ← CSV) وأرسل الملف.
 -- =====================================================================
 with internal_fns as (
   select p.oid, p.proname
@@ -36,6 +37,7 @@ with internal_fns as (
       '_admin_audit'
   )
 )
+, checks as (
 -- 1) هل يستطيع الزائر (anon) أو أي مستخدم مسجّل (authenticated) تشغيل الدوال الداخلية؟
 select '1_fn_execute' as check_name,
        proname as item,
@@ -85,5 +87,6 @@ select '7_private_fn', p.proname || '(' || pg_get_function_identity_arguments(p.
        || ' authenticated=' || has_function_privilege('authenticated', p.oid, 'execute')
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'private'
-
-order by 1, 2;
+)
+select string_agg(check_name || ' | ' || item || ' | ' || result, E'\n' order by check_name, item) as phase0_result
+from checks;
