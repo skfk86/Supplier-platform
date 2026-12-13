@@ -11,11 +11,20 @@
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | طريقة عمل الإضافات، وجدول الملفات، وطريقة إزالة أي تعديل |
 | [`docs/QA-CHECKLIST.md`](docs/QA-CHECKLIST.md) | ما يحتاج تجربة على هاتف حقيقي |
+| [`docs/DB-AUDIT.md`](docs/DB-AUDIT.md) | فحص قاعدة البيانات وملفات SQL |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | خطة التطوير، والخطوة التالية، والأعمال المعلّقة على الخادم |
 
 ---
 
 ## [غير مُصدر]
+
+### الأمان
+- **فحص قاعدة البيانات (المرحلة 0)** — [`docs/DB-AUDIT.md`](docs/DB-AUDIT.md)
+  - فحص هيكل Supabase (103 جدول، 123 سياسة، 316 دالة) مقابل كود التطبيق.
+  - السليم: RLS على كل الجداول، وكل دوال `SECURITY DEFINER` مثبّت فيها `search_path`، ودوال الأدمن تتحقق من الصلاحية، ولا طريقة لرفع نوع الحساب.
+  - نقطتان قد تكونان خطيرتين وتحتاجان تأكيدًا: 26 دالة داخلية بدون تحقق من المستدعي (منها `account_deletion_execute`)، و20 سياسة `madad_active_only_*` قد تسمح لأي حساب نشط بتعديل صفوف غيره.
+  - ملفان جديدان: [`docs/sql/phase0-verify.sql`](docs/sql/phase0-verify.sql) (قراءة فقط) و[`docs/sql/phase0-fixes.sql`](docs/sql/phase0-fixes.sql) (إصلاح مقترح في transaction واحدة)، وجُرّبا على Postgres 16 بنسخة مصغّرة.
+  - **لم يُغيَّر شيء في قاعدة البيانات.** الإصلاح ينتظر نتيجة ملف الفحص والموافقة.
 
 ### مُصلح
 - **طلباتي: زر الإلغاء** — `mawrid-clar`
