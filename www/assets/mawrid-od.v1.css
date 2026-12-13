@@ -1,0 +1,70 @@
+/* MAWRID order details polish v1 (design only).
+ * Clearer summary card, readable total, section tabs that fit the screen,
+ * a plain explanation when an order is closed, and room above the floating buttons.
+ * Remove: delete this file, mawrid-od.v1.js and their lines in index.html. */
+
+.wrap.od{--mw-bad:#B42318;--mw-bad-l:#FEE4E2;--mw-bad-xl:#FFF5F4;
+ padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+html[data-theme=dark] .wrap.od{--mw-bad:#F97066;--mw-bad-l:#3B1C19;--mw-bad-xl:#24130F}
+
+/* cards */
+.wrap.od .od-card{border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.02),0 10px 24px -22px rgba(0,0,0,.45);
+ animation:mwOdIn .3s cubic-bezier(.2,.8,.2,1) both}
+.wrap.od .od-h{font-size:16px;display:flex;align-items:center;gap:8px}
+.wrap.od .od-h::before{content:"";width:4px;height:16px;border-radius:4px;background:var(--g);flex:none}
+.wrap.od .od2-hero .od-h::before{display:none}
+
+/* summary card */
+.wrap.od .od2-hero{position:relative;overflow:hidden}
+.wrap.od .od2-hero::before{content:"";position:absolute;inset-inline:0;top:0;height:4px;background:var(--g)}
+.wrap.od .od2-hero.mw-od-bad{background:linear-gradient(180deg,var(--mw-bad-xl),var(--w) 70%);border-color:var(--mw-bad-l)}
+.wrap.od .od2-hero.mw-od-bad::before{background:var(--mw-bad)}
+.wrap.od .od2-no{font-size:26px;letter-spacing:.5px}
+.wrap.od .od2-dt{font-size:13px;color:var(--mut)}
+.wrap.od .od2-st .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;font-size:14px;font-weight:700;border-radius:999px}
+.wrap.od .od2-st .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* total: label on the right, amount on one line on the left */
+.wrap.od .od-tots .tot,.wrap.od .od-tots .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mw-od-tl{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:15px;color:var(--ink);min-width:0}
+.mw-od-tl small{font-size:12px;font-weight:500;color:var(--mut)}
+.mw-od-amt{white-space:nowrap;font-size:22px;font-weight:800;color:var(--g-d);font-variant-numeric:tabular-nums}
+.mw-od-amt small{font-size:13px;font-weight:600;color:var(--mut);margin-inline-start:2px}
+.wrap.od .od-tots .row .mw-od-amt{font-size:15px;font-weight:700;color:var(--ink)}
+.wrap.od .od2-hero.mw-od-bad .od-tots .tot .mw-od-amt{color:var(--ink);opacity:.75}
+
+/* section tabs: all visible, one row, active one highlighted */
+.wrap.od .od2-jn.mw-od-jn{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;
+ background:var(--g-xl);border:1px solid var(--line);border-radius:14px;overflow:visible}
+.wrap.od .od2-jn.mw-od-jn button{min-height:40px;padding:0 4px;border:0;border-radius:10px;background:transparent;
+ color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.wrap.od .od2-jn.mw-od-jn button[aria-current="true"]{background:var(--w);color:var(--g-d);box-shadow:0 2px 8px -4px rgba(0,0,0,.25)}
+.wrap.od .od2-jn.mw-od-jn button:active{transform:scale(.97)}
+@media(min-width:900px){.wrap.od .od2-jn.mw-od-jn{display:none}}
+
+/* closed order: one clear block instead of two loose lines */
+.mw-od-state{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;
+ background:var(--mw-bad-xl);border:1px solid var(--mw-bad-l)}
+.mw-od-state .ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mw-bad-l);color:var(--mw-bad)}
+.mw-od-state .ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.mw-od-state b{display:block;font-size:15px;color:var(--ink);margin-bottom:3px}
+.mw-od-state p{margin:0;font-size:13.5px;line-height:1.7;color:var(--mut)}
+.mw-od-state.wait{background:var(--g-xl);border-color:var(--g-l)}
+.mw-od-state.wait .ic{background:var(--g-l);color:var(--g-d)}
+.od-fs+.od-fs .mw-od-state{margin-top:10px}
+.wrap.od .od-none.mw-od-hide{display:none}
+
+/* reorder */
+.wrap.od .btn.mw-od-re{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+ background:var(--g);color:#fff;border-color:var(--g);font-weight:700}
+.wrap.od .btn.mw-od-re svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=dark] .wrap.od .btn.mw-od-re{color:#0B1B15}
+.wrap.od .btn.mw-od-re:active{transform:scale(.98)}
+.mw-od-rehint{margin:8px 2px 0;font-size:12.5px;color:var(--mut);text-align:center}
+
+@keyframes mwOdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+ .wrap.od .od-card{animation:none}
+ .wrap.od .od2-jn.mw-od-jn button:active,.wrap.od .btn.mw-od-re:active{transform:none}
+}

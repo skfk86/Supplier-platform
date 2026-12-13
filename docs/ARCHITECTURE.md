@@ -29,7 +29,7 @@
 
 ## ترتيب التحميل
 
-`mawrid-wait` ← `mawrid-nav` ← `mawrid-ntf` ← `mawrid-cats` ← `mawrid-acct` ← `mawrid-ui3` ← `mawrid-fin` ← `mawrid-clar` ← `mawrid-chat` ← `mawrid-pay` ← `mawrid-talk`
+`mawrid-wait` ← `mawrid-nav` ← `mawrid-ntf` ← `mawrid-cats` ← `mawrid-acct` ← `mawrid-ui3` ← `mawrid-fin` ← `mawrid-clar` ← `mawrid-chat` ← `mawrid-pay` ← `mawrid-talk` ← `mawrid-od`
 
 الترتيب مهم لأن بعض الإضافات تغلّف دالة سبق أن غلّفتها إضافة قبلها.
 
@@ -48,6 +48,7 @@
 | `mawrid-chat` | تحسين شكل شاشة الدردشة ورسائل البدء السريعة | CSS ومراقبة |
 | `mawrid-pay` | رمز الدفع عند المشتري، ورمز الدفع وتحذير التكرار عند الإدارة (المرحلة 1، مطبّقة) | مراقبة واستدعاء RPC |
 | `mawrid-talk` | زر "راسل المورد" في صفحتي المورد والمنتج، ورفع الصور وPDF في الدردشة (المرحلة 2، مطبّقة) | تعديل محوّل الدردشة، ومراقبة، واستدعاء RPC |
+| `mawrid-od` | تصميم شاشة تفاصيل الطلب: ملخص أوضح، إجمالي في سطر واحد، تبويبات تظهر كلها، وشرح واضح للطلب المرفوض أو الملغى | تعديل الشكل والكلمات بعد الرسم، ومراقبة. لا يغيّر أي إجراء |
 
 ### ملفات أصلية (أندرويد)
 
@@ -77,6 +78,8 @@
 | نص زر "راسل المورد" ومكانه | `makeBtn()` و`addButtons()` في `mawrid-talk.v1.js` |
 | رسائل أخطاء الرفع والإرسال | `TXT` في `mawrid-talk.v1.js` |
 | مدة صلاحية رابط الملف | `TTL` في `mawrid-talk.v1.js` (ثوانٍ) |
+| شرح حالة الطلب المغلق (رفض، انتهاء مهلة، إلغاء) | `STATES` في `mawrid-od.v1.js` |
+| سطر الشرح تحت زر "إعادة الطلب" | `states()` في `mawrid-od.v1.js` |
 | صيغة رمز الدفع والحروف المستخدمة | `_mawrid_new_payment_code()` في `docs/sql/phase1-payments.sql` |
 
 ## الأمان
