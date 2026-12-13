@@ -1,6 +1,12 @@
 # المرحلة 2: الدردشة (مراسلة المورد قبل الطلب، والمرفقات)
 
-**الحالة:** 🟡 الكود جاهز ومُجرَّب (13 ديسمبر 2026). **ملف SQL لم يُطبَّق بعد على `Mawrid-trade`.** قبل تطبيقه، الزر الجديد مخفي والمرفقات كما كانت.
+**الحالة:** ✅ **طُبّق على `Mawrid-trade`** (13 ديسمبر 2026)، والفحص سليم:
+
+```
+kind_col=true | shape=true | pair_index=true | caption=true | start_fn=true | begin_fn=true | send_att_fn=true | bucket=true | policies=true | anon_blocked=true | open_inquiries=0
+```
+
+⏳ المتبقي: التجربة على الهاتف.
 
 الخطة الكاملة: [خطة مَوْرِد](https://claude.ai/artifact/VRtRsKEjPJLBRVG3B6h5Vb).
 

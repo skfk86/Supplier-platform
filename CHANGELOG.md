@@ -21,6 +21,11 @@
 ## [غير مُصدر]
 
 ### قرار
+- **المرحلة 2 (الدردشة) طُبّقت على الخادم** (13 ديسمبر 2026) — [`docs/PHASE2-CHAT.md`](docs/PHASE2-CHAT.md)
+  - شُغّل [`docs/sql/phase2-chat.sql`](docs/sql/phase2-chat.sql) على `Mawrid-trade`، وأرجع Success.
+  - سطر الفحص: `kind_col=true | shape=true | pair_index=true | caption=true | start_fn=true | begin_fn=true | send_att_fn=true | bucket=true | policies=true | anon_blocked=true | open_inquiries=0`.
+  - يعني: زر "راسل المورد" والمرفقات صارت تعمل في التطبيق. لا توجد محادثات استفسار بعد، وهذا طبيعي.
+  - المتبقي: التجربة على الهاتف ([`docs/QA-CHECKLIST.md`](docs/QA-CHECKLIST.md)). قرار تنبيه أرقام الهواتف في الاستفسار لم يُحسم ولم يُنفّذ.
 - **المرحلة 1 طُبّقت على الخادم، وبقية الدفع مؤجلة** (13 ديسمبر 2026) — [`docs/PHASE1-PAYMENTS.md`](docs/PHASE1-PAYMENTS.md)
   - شُغّل [`docs/sql/phase1-payments.sql`](docs/sql/phase1-payments.sql) على `Mawrid-trade` بعد قرار التأجيل، وأرجع Success.
   - سطر الفحص: `codes=14/14 | code_trigger=true | dup_trigger=true | buyer_fn=true | admin_fn=true | anon_blocked=true | old_duplicate_refs=1`.
@@ -44,7 +49,7 @@
   - الإشعار الفوري يعمل تلقائيًا لرسائل الاستفسار والمرفقات (نفس trigger الموجود).
   - إضافة جديدة: `mawrid-talk.v1.js` و`.css`. قبل تطبيق SQL على الخادم، الزر مخفي والمرفقات كما كانت.
   - ملفا SQL: [`docs/sql/phase2-chat.sql`](docs/sql/phase2-chat.sql) (تغيير، transaction واحدة، آمن للتكرار) و[`docs/sql/phase2-verify.sql`](docs/sql/phase2-verify.sql) (فحص بسطر واحد). جُرّبا على Postgres 16 بـ 20 حالة، والإضافة بـ 15 حالة في jsdom.
-  - **لم يُطبَّق SQL على القاعدة الحية بعد.**
+  - **طُبّق على القاعدة الحية في 13 ديسمبر 2026** (انظر القرار أعلاه).
 - **الدردشة: ملف قراءة لبدء المرحلة 2** — [`docs/sql/phase2-read-chat.sql`](docs/sql/phase2-read-chat.sql)
   - قراءة فقط، لا يغيّر شيئًا. يعرض دوال `private.chat_*`، وإعداد مخزن `chat-attachments` وسياساته، وصلاحيات دوال الدردشة.
   - السبب: الدردشة قبل الطلب والمرفقات تعتمد على هذه الدوال، وهي غير موجودة في ملف الهيكل المستلم.
