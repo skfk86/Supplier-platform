@@ -5,7 +5,13 @@
    A1 توحيد الأرقام (أرقام إنجليزية في كل التطبيق، ما عدا خانات الكتابة)
    A2 زر المساعد الذكي (يختفي في شاشات الشراء والدردشة، ويتخبّى عند النزول)
    A3 شريط الشراء في صفحة المنتج (يخفي الشريط السفلي لما يظهر)
-   A4 شاشة الدفع (إعادة محاولة تلقائية مرة واحدة لو الشبكة ضعيفة) */
+   A4 شاشة الدفع (إعادة محاولة تلقائية مرة واحدة لو الشبكة ضعيفة)
+   B1 باقات التوثيق (مزايا مشتركة مرة واحدة، سعر الشهر، نسبة التوفير، شارة "الأوفر")
+   B2 صفحة المستحقات (شرح مطوي، زر لإدارة بيانات الاستلام، لون موحّد لـ "غير مضافة")
+   B3 اختيار طريقة الاستلام بأزرار بدل القائمة المنسدلة
+   B4 الحالات الفاضية (أيقونة وزر "تصفّح المنتجات" في المفضلة)
+   B5 المساعد الذكي للمورد (عنوان واقتراحات تناسب المورد)
+   (تبويبات لوحة عروض الأسعار شكلها في ملف CSS فقط) */
 (function(){"use strict";
   function log(w,e){try{sbLog("warn","[MAWRID-UX] "+w,e)}catch(_){}}
   function R(){return(location.hash.slice(1)||"home").split("/")[0]}
@@ -93,4 +99,149 @@
       };
     }
   }catch(e){log("pay retry",e)}
+
+  /* ---------- مشغّل التحسينات بعد كل رسم ---------- */
+  var POST=[];
+  function post(){for(var i=0;i<POST.length;i++){try{POST[i]()}catch(e){log("post "+i,e)}}}
+  var pT=0;function later(){clearTimeout(pT);pT=setTimeout(post,40)}
+  try{
+    new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+    addEventListener("hashchange",later);
+  }catch(e){log("post observer",e)}
+  function N(x){return Number(x||0).toLocaleString("en-US",{maximumFractionDigits:0})}
+  function txt(e){return(e&&e.textContent||"").replace(/\s+/g," ").trim()}
+
+  /* ---------- B1: باقات التوثيق ---------- */
+  var MONTHS={m:1,q:3,h:6,y:12};
+  POST.push(function(){
+    var box=document.querySelector(".vf-pl:not([data-mw])");if(!box)return;
+    var cards=box.querySelectorAll("article.vf-plan");if(!cards.length)return;
+    box.setAttribute("data-mw","1");box.classList.add("mw-vf");
+    var plans=[];try{plans=VF_PLANS||[]}catch(e){}
+    var byK={};plans.forEach(function(p){byK[p.k]=p});
+    var base=byK.m&&byK.m.p?byK.m.p:0,best=null,bestSave=0;
+    /* المزايا مرة واحدة فوق الباقات */
+    var ul=cards[0].querySelector("ul.vf-fl");
+    if(ul){
+      var f=document.createElement("div");f.className="mw-vf-feat";
+      f.innerHTML='<b>كل الباقات تشمل نفس المزايا:</b>';
+      f.appendChild(ul.cloneNode(true));
+      box.parentNode.insertBefore(f,box);
+    }
+    cards.forEach(function(c){
+      var l=c.querySelector("ul.vf-fl");if(l)l.hidden=true;
+      var b=c.querySelector("button[onclick*='vfPick']");if(!b)return;
+      var m=/vfPick\('([a-z]+)'/.exec(b.getAttribute("onclick")||"");if(!m)return;
+      var k=m[1],p=byK[k],mo=MONTHS[k];if(!p||!mo||!p.p)return;
+      var per=p.p/mo,save=base&&mo>1?Math.round((1-per/base)*100):0;
+      var pr=c.querySelector(".vf-pr");
+      if(pr){var x=document.createElement("div");x.className="mw-vf-pm";
+        x.innerHTML='<span>≈ '+N(per)+' ج.س / شهر</span>'+(save>0?'<i class="mw-vf-save">وفّر '+save+'%</i>':"");
+        pr.insertAdjacentElement("afterend",x)}
+      c.setAttribute("data-k",k);
+      if(save>bestSave){bestSave=save;best=c}
+      var bd=c.querySelector(".vf-bdg");if(bd)bd.remove();
+    });
+    if(best){best.classList.add("mw-vf-best");best.insertAdjacentHTML("afterbegin",'<span class="vf-bdg mw-vf-bdg">الأوفر</span>')}
+  });
+
+  /* ---------- B2: صفحة المستحقات ---------- */
+  POST.push(function(){
+    if(R()!=="v2")return;
+    var root=document.querySelector(".v2");if(!root||root.getAttribute("data-mw-st"))return;
+    var ps=root.querySelectorAll("p.sm-t");if(!ps.length)return;
+    var done=false;
+    ps.forEach(function(p){
+      var t=txt(p);
+      if(/^بعد إدخالك رمز الاستلام/.test(t)){
+        var d=document.createElement("details");d.className="mw-howto";
+        d.innerHTML='<summary>كيف تُحسب مستحقاتك؟</summary>';
+        var q=document.createElement("p");q.textContent=t.replace(/\s*هذه الصفحة للعرض فقط\.?\s*$/,"");d.appendChild(q);
+        p.replaceWith(d);done=true;
+      }else if(/^هذه الصفحة للعرض فقط؛/.test(t)){
+        var a=document.createElement("button");a.type="button";a.className="btn o sm mw-payout-go";
+        a.textContent="إضافة أو تعديل بيانات الاستلام";
+        a.onclick=function(){try{go("dash/wallet")}catch(e){}};
+        p.replaceWith(a);done=true;
+      }
+    });
+    root.querySelectorAll(".pill.bad").forEach(function(x){if(/غير مضافة/.test(txt(x)))x.classList.add("mw-pill-warn")});
+    if(done)root.setAttribute("data-mw-st","1");
+  });
+
+  /* ---------- B3: طريقة الاستلام بأزرار ---------- */
+  POST.push(function(){
+    document.querySelectorAll("select#vpp_m:not([data-mw]),select#afw-m:not([data-mw])").forEach(function(sel){
+      sel.setAttribute("data-mw","1");
+      var opts=[].slice.call(sel.options).filter(function(o){return o.value});
+      if(!opts.length||opts.length>6)return;
+      var g=document.createElement("div");g.className="mw-chips";g.setAttribute("role","radiogroup");
+      var lb=sel.id&&document.querySelector('label[for="'+sel.id+'"]');if(lb)g.setAttribute("aria-label",txt(lb));
+      function paint(){g.querySelectorAll("button").forEach(function(b){var on=b.getAttribute("data-v")===sel.value;b.classList.toggle("on",on);b.setAttribute("aria-checked",String(on))})}
+      opts.forEach(function(o){
+        var b=document.createElement("button");b.type="button";b.setAttribute("role","radio");b.setAttribute("data-v",o.value);b.textContent=o.textContent;
+        b.onclick=function(){sel.value=o.value;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));paint()};
+        g.appendChild(b);
+      });
+      sel.classList.add("mw-sel-hidden");sel.setAttribute("tabindex","-1");sel.setAttribute("aria-hidden","true");
+      sel.insertAdjacentElement("afterend",g);
+      sel.addEventListener("change",paint);paint();
+    });
+  });
+
+  /* ---------- B4: الحالات الفاضية ---------- */
+  POST.push(function(){
+    document.querySelectorAll(".panel.empty:not([data-mw])").forEach(function(e){
+      e.setAttribute("data-mw","1");e.classList.add("mw-empty");
+      var t=txt(e);
+      if(/لم تحفظ منتجات بعد/.test(t))e.classList.add("mw-empty-fav");
+      else if(/طلبات أسعار|عروض|عرض سعر/.test(t))e.classList.add("mw-empty-rfq");
+      else if(/ملف نشاطك|المصنع/.test(t))e.classList.add("mw-empty-biz");
+      if(/لم تحفظ منتجات بعد/.test(t)&&!e.querySelector("button")){
+        var b=document.createElement("button");b.type="button";b.className="btn";b.style.marginTop="14px";b.textContent="تصفّح المنتجات";
+        b.onclick=function(){try{go("search")}catch(x){}};
+        e.appendChild(b);
+      }
+    });
+  });
+
+  /* ---------- B5: المساعد الذكي للمورد ---------- */
+  try{
+    var SUP=[
+      {intent:"mw_fill",label:"كيف أسعّر منتجي؟",icon:"calc",text:"ساعدني أسعّر منتج: "},
+      {intent:"mw_fill",label:"اكتب لي وصف منتج",icon:"search",text:"اكتب لي وصف احترافي لمنتج: "},
+      {intent:"mw_fill",label:"رد على طلب عرض سعر",icon:"compare",text:"ساعدني أرد على طلب عرض سعر عن: "},
+      {intent:"mw_fill",label:"كيف أزيد طلباتي؟",icon:"star",text:"كيف أزيد طلباتي في مَوْرِد؟"}
+    ];
+    var cfg2=window.MADAD_AI&&MADAD_AI.config,BUY=cfg2&&cfg2.suggestions?cfg2.suggestions.slice():null;
+    var B_T=cfg2&&cfg2.title,B_N=cfg2&&cfg2.banner;
+    var aiSync=function(){
+      if(!cfg2)return;
+      var sup=role()==="supplier";
+      cfg2.suggestions=sup?SUP:(BUY||cfg2.suggestions);
+      var r=document.getElementById("mdai");if(!r)return;
+      var tt=r.querySelector("#mdaiTtl"),nt=r.querySelector(".mdai-note");
+      var setT=function(el,v){if(el&&v!=null&&el.textContent!==v)el.textContent=v};
+      setT(tt,sup?"مساعد المورد":B_T);
+      setT(nt,sup?"مساعد يساعدك في تسعير منتجاتك وكتابة أوصافها والرد على طلبات عروض الأسعار.":B_N);
+      var bd=r.querySelector(".mdai-body");if(bd)bd.setAttribute("aria-label",sup?"محادثة مساعد المورد":"محادثة مساعد التاجر");
+      /* الاقتراحات لو اتبنت قبل ما نعرف إنه مورد */
+      var chips=r.querySelectorAll(".mdai-chip");
+      if(sup&&chips.length&&!r.querySelector(".mdai-chip[data-mw]")){
+        chips.forEach(function(c,i){var s=SUP[i];if(!s){c.remove();return}c.setAttribute("data-mw",String(i));c.dataset.intent=s.intent;var sp=c.querySelector("span:last-child");if(sp)sp.textContent=s.label});
+      }
+      r.querySelectorAll(".mdai-chip[data-intent=mw_fill]:not([data-mw])").forEach(function(c){var i=-1;SUP.forEach(function(s,j){if(txt(c)===s.label)i=j});if(i>=0)c.setAttribute("data-mw",String(i))});
+    };
+    document.addEventListener("click",function(e){
+      var c=e.target&&e.target.closest&&e.target.closest("#mdai .mdai-chip[data-mw]");if(!c||role()!=="supplier")return;
+      var s=SUP[+c.getAttribute("data-mw")];if(!s)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      var inp=document.querySelector("#mdai .mdai-in");if(!inp)return;
+      inp.value=s.text;inp.dispatchEvent(new Event("input",{bubbles:true}));
+      try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(x){}
+    },true);
+    POST.push(aiSync);aiSync();
+  }catch(e){log("ai supplier",e)}
+
+  later();
 })();
