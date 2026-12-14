@@ -91,3 +91,44 @@ html body #dc .rqt-tabs::-webkit-scrollbar{display:none}
 html body #dc .rqt-tab{display:inline-flex!important;flex-direction:row!important;align-items:center!important;flex:0 0 auto!important;width:auto!important;height:auto!important;min-height:38px!important;padding:6px 12px!important;gap:6px!important;border-radius:99px!important;font-size:13.5px!important;white-space:nowrap!important;scroll-snap-align:start}
 html body #dc .rqt-tab .rqt-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--g-xl);color:var(--g);font-size:12px;font-weight:600;margin:0!important}
 html body #dc .rqt-tab.on .rqt-n{background:rgba(255,255,255,.22);color:#fff}
+
+/* ---------- C1: زر الرجوع الموحّد (سهم دائري) ---------- */
+.mw-back{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(16,24,40,.06);transition:transform .15s,background .15s}
+.mw-back:active{transform:scale(.94)}
+.mw-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.up-page .lg-top,.v2 .v2h{justify-content:flex-start!important;gap:10px}
+
+/* ---------- C1: صفحة "قريبًا" ---------- */
+.up-page{padding-inline:16px!important;box-sizing:border-box}
+.up-page .lg-top h2{font-size:20px}
+.up-grid .up-soon{border:0!important;background:#FFF1D6!important;color:#8A5A00!important;font-weight:600!important;font-size:12px!important;padding:3px 10px!important}
+html[data-theme=dark] .up-grid .up-soon{background:rgba(255,190,80,.14)!important;color:#FFD58A!important}
+
+/* ---------- C2: خدمة العملاء ---------- */
+.cs-page{min-height:auto!important;padding:28px 16px 40px!important;align-items:flex-start!important}
+.cs-card{min-height:0!important;padding:28px 22px 22px!important;gap:10px!important}
+.cs-card h2{margin:6px 0 0!important}
+.mw-cs-sub{margin:0 0 10px!important;font-size:14px;line-height:1.8;color:var(--mut)}
+.cs-wa{background:var(--g)!important;box-shadow:0 6px 16px rgba(8,118,83,.22);transition:transform .15s}
+.cs-wa:active{transform:scale(.98)}
+.mw-cs-help{font:inherit;font-size:14px;font-weight:600;color:var(--g);background:transparent;border:0;padding:10px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- C3: القائمة الجانبية (بدون تكرار الاسم) ---------- */
+#mbs.mw-drawer .mb-user{display:none!important}
+
+/* ---------- C4: خانات التاريخ ---------- */
+input.mw-date-empty{color:var(--ink)}
+input.mw-date-empty::placeholder{color:var(--mut);opacity:1}
+input.mw-date-empty{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7C77' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:20px;background-position:left 12px center;padding-inline-end:40px}
+
+/* ---------- C5: شريط البحث الثابت (ما يركب فوق محتوى الصفحة) ---------- */
+.sbl{box-shadow:0 0 0 8px var(--bg),0 6px 14px rgba(16,24,40,.08)!important}
+
+/* ---------- C6: المنتجات المشابهة ---------- */
+.pdp-sec .grid{align-items:stretch}
+.pdp-sec .grid .pc{height:100%;display:flex;flex-direction:column}
+.pdp-sec .grid .pc .img{position:relative!important;display:block!important;aspect-ratio:1/1!important;height:auto!important;background:#F6F8F7}
+html[data-theme=dark] .pdp-sec .grid .pc .img{background:var(--surf2)}
+.pdp-sec .grid .pc .img>img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:contain;padding:4px;box-sizing:border-box}
+.pdp-sec .grid .pc .pr{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;margin-top:auto}
+.pdp-sec .grid .pc .per{flex:0 0 auto!important;white-space:nowrap}

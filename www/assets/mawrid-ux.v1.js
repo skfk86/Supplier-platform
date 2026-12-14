@@ -11,7 +11,12 @@
    B3 اختيار طريقة الاستلام بأزرار بدل القائمة المنسدلة
    B4 الحالات الفاضية (أيقونة وزر "تصفّح المنتجات" في المفضلة)
    B5 المساعد الذكي للمورد (عنوان واقتراحات تناسب المورد)
-   (تبويبات لوحة عروض الأسعار شكلها في ملف CSS فقط) */
+   (تبويبات لوحة عروض الأسعار شكلها في ملف CSS فقط)
+   C1 زر الرجوع موحّد (سهم دائري بدل كلمة "رجوع")
+   C2 صفحة خدمة العملاء (سطر شرح ورابط للمساعدة)
+   C3 خانات التاريخ (نص "اختر التاريخ" بدل الخانة الفاضية)
+   C4 صيغة العدد مع "منتج" (منتج واحد، منتجان، 3 منتجات، 11 منتجًا)
+   (القائمة الجانبية، "قريبًا"، شريط البحث، والمنتجات المشابهة شكلها في ملف CSS فقط) */
 (function(){"use strict";
   function log(w,e){try{sbLog("warn","[MAWRID-UX] "+w,e)}catch(_){}}
   function R(){return(location.hash.slice(1)||"home").split("/")[0]}
@@ -242,6 +247,58 @@
     },true);
     POST.push(aiSync);aiSync();
   }catch(e){log("ai supplier",e)}
+
+
+  /* ---------- C1: زر الرجوع ---------- */
+  var BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  POST.push(function(){
+    document.querySelectorAll('.up-page .lg-top button[onclick*="upBack"]:not([data-mw]),.v2 .v2h [data-v2=go]:not([data-mw])').forEach(function(b){
+      if(txt(b)!=="رجوع")return;
+      b.setAttribute("data-mw","1");b.classList.add("mw-back");b.setAttribute("aria-label","رجوع");b.setAttribute("title","رجوع");b.innerHTML=BACK;
+      var top=b.parentNode;if(top&&top.firstElementChild!==b)top.insertBefore(b,top.firstElementChild);
+    });
+  });
+
+  /* ---------- C2: خدمة العملاء ---------- */
+  POST.push(function(){
+    var c=document.querySelector(".cs-page .cs-card:not([data-mw])");if(!c)return;
+    c.setAttribute("data-mw","1");
+    var h=c.querySelector("#cs-t");
+    if(h){var p=document.createElement("p");p.className="mw-cs-sub";p.textContent="عندك سؤال عن طلب أو دفع أو حسابك؟ راسلنا على واتساب وفريق مَوْرِد حيرد عليك.";h.insertAdjacentElement("afterend",p)}
+    var a=document.createElement("button");a.type="button";a.className="mw-cs-help";a.textContent="الأسئلة الشائعة والمساعدة";
+    a.onclick=function(){try{go("help")}catch(e){}};
+    c.appendChild(a);
+  });
+
+  /* ---------- C3: خانات التاريخ ---------- */
+  function dateField(i){
+    if(i.getAttribute("data-mw"))return;
+    i.setAttribute("data-mw","1");
+    var toText=function(){if(!i.value){i.type="text";i.classList.add("mw-date-empty")}};
+    var toDate=function(){if(i.type!=="date"){i.type="date";i.classList.remove("mw-date-empty");try{i.showPicker&&i.showPicker()}catch(e){}}};
+    if(!i.placeholder)i.placeholder="اختر التاريخ";
+    i.setAttribute("inputmode","none");
+    i.addEventListener("focus",toDate);i.addEventListener("click",toDate);
+    i.addEventListener("blur",function(){setTimeout(toText,150)});
+    toText();
+  }
+  POST.push(function(){
+    document.querySelectorAll('input#rd[type=date],input#ck_d[type=date],input[name=exp][type=date]').forEach(dateField);
+  });
+
+  /* ---------- C4: صيغة العدد مع "منتج" ---------- */
+  function plural(n){n=+n;if(n===0)return"لا منتجات";if(n===1)return"منتج واحد";if(n===2)return"منتجان";if(n>=3&&n<=10)return n+" منتجات";return n+" منتجًا"}
+  POST.push(function(){
+    document.querySelectorAll("#app .sm-t").forEach(function(e){
+      if(e.textContent.indexOf("منتجًا")<0)return;
+      var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,null),t;
+      while((t=w.nextNode())){
+        if(t.nodeValue.indexOf("منتجًا")<0)continue;
+        var v=t.nodeValue.replace(/(\d[\d,]*)\s*منتجًا/g,function(m,d){return plural(d.replace(/,/g,""))});
+        if(v!==t.nodeValue)t.nodeValue=v;
+      }
+    });
+  });
 
   later();
 })();
