@@ -1,0 +1,39 @@
+/* MAWRID: شاشة باقات التوثيق وشريط أقسام لوحة المورد — انظر mawrid-sub.v1.js */
+
+/* ---------- S2: شريط الأقسام العلوي ---------- */
+.stb.mw-stb-st{box-shadow:0 0 0 100vmax var(--bg,#FAFBFA);clip-path:inset(0 -100vmax);padding-bottom:10px}
+.stb .stt{scroll-margin-inline:16px}
+
+/* ---------- S1: المزايا مرة واحدة ---------- */
+.vf-pl.mw-vf article.vf-plan ul.vf-fl{display:none!important}
+.mw-vf-feat{padding:14px 16px;border-radius:18px;animation:mwSubIn .45s cubic-bezier(.2,.8,.2,1) both}
+.mw-vf-feat>b{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:10px}
+.mw-vf-fi{width:30px;height:30px;border-radius:10px;background:var(--g,#087653);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.mw-vf-fi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mw-vf-feat ul.vf-fl{gap:10px}
+.mw-vf-feat ul.vf-fl li{font-size:13.5px;line-height:1.75;align-items:flex-start}
+.mw-vf-feat ul.vf-fl li>span{min-width:0;flex:1}
+.mw-vf-feat .vf-soon{display:inline-block;margin-top:2px;white-space:nowrap}
+
+/* ---------- S1: بطاقات الباقات ---------- */
+.vf-pl.mw-vf article.vf-plan{animation:mwSubIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--i,0)*.06s)}
+.vf-pl.mw-vf article.vf-plan h4{line-height:1.4}
+.vf-pl.mw-vf .mw-vf-bdg{animation:mwSubPop .45s cubic-bezier(.2,.9,.3,1.4) .35s both}
+@media(max-width:599px){
+  .vf-pl.mw-vf{grid-template-columns:1fr;gap:12px}
+  .vf-pl.mw-vf article.vf-plan{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n p" "d p" "m m" "b b";
+    column-gap:12px;row-gap:2px;align-items:start;padding:16px 16px 14px}
+  .vf-pl.mw-vf article.vf-plan>h4{grid-area:n;font-size:16px}
+  .vf-pl.mw-vf article.vf-plan>.vf-du{grid-area:d;border:0;padding:0;font-size:12.5px}
+  .vf-pl.mw-vf article.vf-plan>.vf-pr{grid-area:p;flex-direction:column;align-items:flex-end;gap:0;text-align:end}
+  .vf-pl.mw-vf article.vf-plan>.vf-pr b{font-size:24px}
+  .vf-pl.mw-vf article.vf-plan>.mw-vf-pm{grid-area:m;margin:10px 0 12px;padding-top:10px;border-top:1px solid var(--line,#E1E8E5)}
+  .vf-pl.mw-vf article.vf-plan>.btn{grid-area:b;margin:0;min-height:46px}
+  .vf-pl.mw-vf article.vf-plan>.mw-vf-bdg{top:-10px}
+  .vf-pl.mw-vf article.mw-vf-best{order:-1}
+}
+.vf-how{margin-bottom:24px}
+
+@keyframes mwSubIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes mwSubPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.mw-vf-feat,.vf-pl.mw-vf article.vf-plan,.vf-pl.mw-vf .mw-vf-bdg{animation:none!important}}
