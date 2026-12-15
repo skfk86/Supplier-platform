@@ -1,0 +1,70 @@
+# تشغيل المساعد الذكي عبر Groq
+
+هذا الملف يشرح تشغيل المساعد الذكي على مشروع Supabase الحي (**Mawrid-trade**). الكود في المستودع جاهز، والميزة مخفية في التطبيق لحد ما الخطوات دي تكتمل.
+
+> **تنبيه:** مفتاح Groq سرّي. يُكتب فقط في أسرار Supabase، ولا يُرسل في أي دردشة، ولا يُحفظ في المستودع أو التطبيق.
+
+## كيف يعمل
+
+```
+الجوال (مساعد التاجر / زر الوصف)
+   └─ supa.functions.invoke('ai-gateway')  ← بتسجيل دخول المستخدم
+        ├─ يتأكد من المستخدم (auth/v1/user)
+        ├─ يخصم من الحد اليومي (rpc ai_take_quota)
+        └─ يكلّم Groq (OpenAI-compatible) بمفتاح من الأسرار
+```
+
+| المهمة | متى | الحد الافتراضي |
+|---|---|---|
+| `chat` | بحث المساعد ما لقى نتيجة، أو ما فهم السؤال، أو سؤال عن الحساب | 30 في اليوم |
+| `describe` | زر «اكتب الوصف بالذكاء» | 20 في اليوم |
+| `ping` | فحص الجاهزية، ما يخصم ولا يكلّم Groq | بدون حد |
+
+## الخطوات
+
+### 1. تشغيل ملف SQL
+
+افتح Supabase ← SQL Editor في مشروع Mawrid-trade، وألصق محتوى [`docs/sql/ai-quota.sql`](sql/ai-quota.sql) وشغّله. آخر سطر يرجع `table_ok` و`fn_ok` و`anon_blocked` ولازم الثلاثة `true`.
+
+### 2. مفتاح Groq
+
+ادخل console.groq.com ← API Keys ← Create API Key. انسخ المفتاح مباشرة للخطوة الجاية.
+
+### 3. إضافة المفتاح للأسرار
+
+من لوحة Supabase: Edge Functions ← Secrets ← Add new secret، الاسم `GROQ_API_KEY` والقيمة المفتاح.
+
+أو من الطرفية:
+
+```bash
+npx supabase secrets set GROQ_API_KEY=المفتاح_هنا --project-ref zqbaogmmeapfhwnegfau
+```
+
+### 4. نشر الدالة
+
+من لوحة Supabase: Edge Functions ← Deploy a new function ← Via Editor، الاسم `ai-gateway`، وألصق محتوى [`supabase/functions/ai-gateway/index.ts`](../supabase/functions/ai-gateway/index.ts) كاملًا، ثم Deploy. خلي **Verify JWT** شغّال.
+
+أو من الطرفية داخل المستودع:
+
+```bash
+npx supabase functions deploy ai-gateway --project-ref zqbaogmmeapfhwnegfau
+```
+
+### 5. التجربة
+
+افتح التطبيق بحساب عادي، واسأل «مساعد التاجر» سؤالًا عامًا. ثم جرّب الزر في إضافة منتج. القائمة الكاملة في [`QA-CHECKLIST.md`](QA-CHECKLIST.md).
+
+## إعدادات اختيارية (أسرار)
+
+| السر | الافتراضي | الفائدة |
+|---|---|---|
+| `AI_MODEL` | `llama-3.3-70b-versatile` | نموذج Groq. `llama-3.1-8b-instant` أسرع وأرخص |
+| `AI_DAILY_CHAT` | `30` | أسئلة المساعد لكل مستخدم في اليوم |
+| `AI_DAILY_DESCRIBE` | `20` | أوصاف المنتجات لكل مستخدم في اليوم |
+| `AI_TIMEOUT_MS` | `20000` | أقصى انتظار للرد |
+| `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` | Groq | لتغيير المزوّد بأي خدمة متوافقة مع OpenAI |
+| `AI_FALLBACK_API_KEY` / `AI_FALLBACK_BASE_URL` / `AI_FALLBACK_MODEL` | فارغ | مزوّد احتياطي لو Groq وقف |
+
+## الإيقاف
+
+احذف السر `GROQ_API_KEY` أو الدالة. التطبيق يخفي الميزة تلقائيًا خلال 10 دقائق ويرجع «مساعد التاجر» للبحث المحلي فقط.

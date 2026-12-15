@@ -29,7 +29,7 @@
 
 ## ترتيب التحميل
 
-`mawrid-wait` ← `mawrid-nav` ← `mawrid-ntf` ← `mawrid-cats` ← `mawrid-acct` ← `mawrid-ui3` ← `mawrid-fin` ← `mawrid-clar` ← `mawrid-chat` ← `mawrid-pay` ← `mawrid-talk` ← `mawrid-od` ← `mawrid-ux` ← `mawrid-co` ← `mawrid-cmp` ← `mawrid-sub` ← `mawrid-fac`
+`mawrid-wait` ← `mawrid-nav` ← `mawrid-ntf` ← `mawrid-cats` ← `mawrid-acct` ← `mawrid-ui3` ← `mawrid-fin` ← `mawrid-clar` ← `mawrid-chat` ← `mawrid-pay` ← `mawrid-talk` ← `mawrid-od` ← `mawrid-ux` ← `mawrid-co` ← `mawrid-cmp` ← `mawrid-sub` ← `mawrid-fac` ← `mawrid-ai`
 
 الترتيب مهم لأن بعض الإضافات تغلّف دالة سبق أن غلّفتها إضافة قبلها.
 
@@ -54,6 +54,7 @@
 | `mawrid-cmp` | طريقة اختيار المقارنة (حد 3، الرجوع للقائمة)، شريط المقارنة، وشاشة المقارنة الجديدة | تغليف `toggleCmp` و`refCmp` واستبدال `comparePage`. يحفظ القائمة في `localStorage` (`mw_cmp_v1`) |
 | `mawrid-sub` | باقات التوثيق في الجوال، وشريط أقسام لوحة المورد | CSS ومراقبة. لا يغيّر أي بيانات |
 | `mawrid-fac` | حذف المكرر من القائمة الجانبية، وبطاقة اعتماد المصنع، ورأس صفحة الاعتماد | تغليف `moreSections` و`moreHtml`، ومراقبة. يقرأ `FA` و`VP` بس |
+| `mawrid-ai` | رد المساعد الذكي في «مساعد التاجر» حين لا يجد البحث المحلي شيئًا، وزر «اكتب الوصف بالذكاء» | يسجّل محركًا يلف المحرك المحلي (`MADAD_AI.localEngine`)، ومراقبة لخانات الوصف. يكلّم دالة `ai-gateway` فقط، ويختفي لو الدالة غير جاهزة |
 
 ### ملفات أصلية (أندرويد)
 
@@ -103,6 +104,11 @@
 | صفوف شاشة المقارنة وشارات "الأفضل" | `comparePage` (قسم M3) في `mawrid-cmp.v1.js` |
 | نصوص حالة اعتماد المصنع ومزاياه | `TXT` وقسم F3 في `mawrid-fac.v1.js` |
 | العناصر المحذوفة من القائمة الجانبية | قسم F2 في `mawrid-fac.v1.js` |
+| نصوص المساعد الذكي وزر الوصف | `T` في `mawrid-ai.v1.js` |
+| خانات الوصف التي يظهر فوقها الزر | `FORMS` في `mawrid-ai.v1.js` |
+| متى يرد الذكاء بدل البحث المحلي | `needsAI` (قسم A1) في `mawrid-ai.v1.js` |
+| النموذج، والمزوّد، والحد اليومي | أسرار الدالة: `AI_MODEL` و`AI_PROVIDER` و`AI_BASE_URL` و`AI_DAILY_CHAT` و`AI_DAILY_DESCRIBE` |
+| تعليمات الذكاء (ما يقول وما لا يقول) | `chatSystem` و`buildDescribe` في `supabase/functions/ai-gateway/index.ts` |
 | سطر الشرح في خدمة العملاء ورابط المساعدة | قسم C2 في `mawrid-ux.v1.js` |
 | صيغ العدد مع "منتج" | `plural()` في قسم C4 |
 | صيغة رمز الدفع والحروف المستخدمة | `_mawrid_new_payment_code()` في `docs/sql/phase1-payments.sql` |
