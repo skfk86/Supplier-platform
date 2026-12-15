@@ -1,0 +1,75 @@
+/* MAWRID chat phase 2 v1: "راسل المورد" button and attachment polish.
+ * Visual only. Colours come from the app theme (--pt, --pt-l, --pt-d), so light and dark modes both work.
+ * Remove: delete this file, mawrid-talk.v1.js and their lines in index.html. */
+
+/* button */
+.btn.mw-talk{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ background:var(--pt-l);color:var(--pt-d);border:1.5px solid var(--pt);border-radius:12px;font-weight:600;
+ box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 16px -12px var(--pt);
+ transition:transform .14s ease,box-shadow .2s ease,background-color .2s ease;
+ animation:mwTalkIn .32s cubic-bezier(.2,.8,.2,1) both;-webkit-tap-highlight-color:transparent}
+.btn.mw-talk:hover{box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 22px -14px var(--pt)}
+.btn.mw-talk:active{transform:scale(.97)}
+.btn.mw-talk:focus-visible{outline:2px solid var(--pt);outline-offset:2px}
+.btn.mw-talk[disabled]{cursor:progress;opacity:1}
+
+/* chat icon; becomes a spinner while the conversation opens */
+.mw-talk-ic{width:18px;height:18px;flex:0 0 18px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3Cpath d='M8.5 11h7M8.5 14h4'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3Cpath d='M8.5 11h7M8.5 14h4'/%3E%3C/svg%3E") center/contain no-repeat}
+.mw-talk.is-busy .mw-talk-ic{-webkit-mask:none;mask:none;background:none;border-radius:50%;
+ border:2px solid currentColor;border-inline-end-color:transparent;width:16px;height:16px;flex-basis:16px;
+ animation:mwTalkSpin .7s linear infinite}
+
+/* placement */
+.mw-talk-sup{margin-top:8px;width:100%}
+.mw-talk-pdp{margin-inline-start:8px}
+@media (max-width:520px){.mw-talk-pdp{margin-inline-start:0;margin-top:8px;width:100%}}
+.mw-talk-hint{margin:6px 2px 0;font-size:12.5px;line-height:1.6;color:var(--mut);text-align:center;
+ animation:mwTalkIn .32s .06s cubic-bezier(.2,.8,.2,1) both}
+
+/* attachments inside the chat: soft entrance, pressable cards */
+.mc-ims,.mc-pdf{animation:mwTalkPop .24s cubic-bezier(.2,.8,.2,1) both}
+.mc-im{transition:transform .14s ease,filter .2s ease}
+.mc-im:active{transform:scale(.98)}
+.mc-im img{animation:mwTalkFade .3s ease both}
+.mc-pdf{transition:transform .14s ease,box-shadow .2s ease}
+.mc-pdf:active{transform:scale(.98)}
+.mc-im:focus-visible,.mc-pdf:focus-visible{outline:2px solid var(--mc);outline-offset:2px}
+
+/* files waiting to send */
+.mc-at{animation:mwTalkPop .22s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 4px 12px -10px rgba(0,0,0,.4)}
+.mc-at .bar{height:4px;border-radius:0 0 12px 12px;overflow:hidden}
+.mc-at .bar i{border-radius:4px;transition:width .25s ease}
+.mc-at .x{transition:transform .14s ease}
+.mc-at .x:active{transform:scale(.9)}
+
+/* inquiry conversations (no order yet) */
+.mc-ctx.mw-inq-ctx{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.mw-inq-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+ background:var(--pt-l);color:var(--pt-d);font-weight:700;font-size:12px;border:1px solid var(--pt)}
+.mw-inq-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pt);animation:mwTalkPulse 2.4s ease-in-out infinite}
+.mw-inq-sub{font-size:12px;color:var(--mut)}
+.mw-inq-tag{margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;
+ background:var(--pt-l);color:var(--pt-d);white-space:nowrap}
+.mc-st.mw-inq-empty{animation:mwTalkIn .32s cubic-bezier(.2,.8,.2,1) both}
+.mw-inq-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;max-width:420px;margin-inline:auto}
+.mw-inq-chip{border:1px solid var(--line);background:var(--w);color:var(--ink);border-radius:999px;
+ padding:8px 14px;font:inherit;font-size:13px;line-height:1.4;cursor:pointer;text-align:start;
+ box-shadow:0 4px 12px -10px rgba(0,0,0,.35);transition:transform .14s ease,border-color .2s ease,background-color .2s ease;
+ animation:mwTalkIn .3s cubic-bezier(.2,.8,.2,1) both;-webkit-tap-highlight-color:transparent}
+.mw-inq-chip:hover{border-color:var(--pt)}
+.mw-inq-chip:active{transform:scale(.96);background:var(--pt-l)}
+.mw-inq-chip:focus-visible{outline:2px solid var(--pt);outline-offset:2px}
+
+@keyframes mwTalkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes mwTalkPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes mwTalkFade{from{opacity:0}to{opacity:1}}
+@keyframes mwTalkSpin{to{transform:rotate(360deg)}}
+@keyframes mwTalkPulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+@media (prefers-reduced-motion:reduce){
+ .btn.mw-talk,.mw-talk-hint,.mc-ims,.mc-pdf,.mc-im img,.mc-at,.mc-st.mw-inq-empty,.mw-inq-chip,.mw-inq-pill::before{animation:none}
+ .mw-talk.is-busy .mw-talk-ic{animation-duration:1.6s}
+ .btn.mw-talk:active,.mc-im:active,.mc-pdf:active,.mc-at .x:active,.mw-inq-chip:active{transform:none}
+}

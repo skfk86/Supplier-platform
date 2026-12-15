@@ -1,0 +1,25 @@
+/* MAWRID — المساعد الذكي (Groq): وسم الإجابة الذكية وزر «اكتب الوصف» */
+.mdai-m.mw-ai-a .mdai-b{border:1px solid color-mix(in srgb,var(--g,#087653) 28%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--g,#087653) 7%,var(--card,#fff)),var(--card,#fff));animation:mwAiIn .38s cubic-bezier(.2,.8,.2,1) both}
+.mw-ai-tag{display:inline-flex;align-items:center;gap:5px;margin:0 2px 5px;font-size:11.5px;font-weight:700;color:var(--g,#087653);letter-spacing:0}
+.mw-ai-tag svg{width:14px;height:14px;fill:#F5B942;stroke:none;animation:mwAiSpark 2.4s ease-in-out infinite}
+
+.mw-aid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 8px}
+.mw-aid[hidden]{display:none}
+.mw-aid-b{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#087653,#0a9a6c 55%,#0f7f5c);box-shadow:0 6px 16px -8px rgba(8,118,83,.6);position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s}
+.mw-aid-b svg{width:17px;height:17px;fill:#F5B942;flex:none}
+.mw-aid-b:active{transform:scale(.97)}
+.mw-aid-b:focus-visible{outline:3px solid color-mix(in srgb,#F5B942 70%,transparent);outline-offset:2px}
+.mw-aid-b::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(120%);animation:mwAiShine 3.2s ease-in-out infinite}
+.mw-aid-b.is-busy{opacity:.85;cursor:progress}
+.mw-aid-b.is-busy svg{animation:mwAiSpin 1s linear infinite}
+.mw-aid-undo{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#d9e2dd);background:transparent;color:var(--tx,#14211b);font:inherit;font-size:13px;cursor:pointer}
+.mw-aid-undo[hidden]{display:none}
+.mw-aid-h{flex-basis:100%;font-size:12px;color:var(--mu,#66746d)}
+textarea.mw-aid-fill{animation:mwAiFill .9s ease both}
+
+@keyframes mwAiIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes mwAiSpark{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(12deg)}}
+@keyframes mwAiShine{0%,60%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+@keyframes mwAiSpin{to{transform:rotate(360deg)}}
+@keyframes mwAiFill{0%{box-shadow:0 0 0 0 rgba(245,185,66,.55);background-color:color-mix(in srgb,#F5B942 14%,transparent)}100%{box-shadow:0 0 0 10px rgba(245,185,66,0)}}
+@media (prefers-reduced-motion:reduce){.mdai-m.mw-ai-a .mdai-b,.mw-ai-tag svg,.mw-aid-b::after,.mw-aid-b.is-busy svg,textarea.mw-aid-fill{animation:none}}

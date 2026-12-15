@@ -43,3 +43,6 @@ html[dir=ltr] .mw-n-go svg{transform:scaleX(-1)}
 }
 @keyframes mwntf{from{transform:translateY(40px);opacity:.6}}
 @media(prefers-reduced-motion:reduce){#ntf-ov.mw-ntf .ntf-box{animation:none}.mw-n{transition:none}}
+/* إشعارات مدموجة لنفس الطلب (اعتذار + إلغاء) */
+.mw-n p.mw-n-more{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px}
+.mw-n p.mw-n-more b{font-weight:600;color:var(--ink)}
