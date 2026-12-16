@@ -39,7 +39,7 @@ function providers(): Provider[] {
     list.push({
       name: env("AI_PROVIDER", "groq"),
       baseUrl: env("AI_BASE_URL", "https://api.groq.com/openai/v1").replace(/\/+$/, ""),
-      model: env("AI_MODEL", "llama-3.3-70b-versatile"),
+      model: env("AI_MODEL", "openai/gpt-oss-120b"),
       key: primaryKey,
     });
   }
@@ -73,6 +73,7 @@ export function scrub(s: unknown, max: number): string {
 
 export function cleanOut(s: string, max: number): string {
   return String(s || "")
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
     .replace(/\*\*|__|```/g, "")
     .replace(/^#{1,6}\s*/gm, "")
     .replace(/\n{3,}/g, "\n\n")
@@ -129,12 +130,46 @@ async function takeQuota(supaUrl: string, apikey: string, auth: string, kind: st
     headers: { Authorization: auth, apikey, "Content-Type": "application/json" },
     body: JSON.stringify({ p_kind: kind }),
   });
-  if (!r.ok) return null;
+  if (!r.ok) {
+    logErr("quota " + kind, "HTTP " + r.status + " " + (await r.text().catch(() => "")));
+    return null;
+  }
   const n = await r.json().catch(() => null);
   return typeof n === "number" ? n : null;
 }
 
 // ---------- المزوّد ----------
+// نماذج التفكير (gpt-oss وqwen3) بتصرف جزء من حد الكلمات على التفكير قبل الإجابة،
+// فبنقلل التفكير ونزيد الحد عشان الإجابة ما تطلع فاضية.
+export function reasoningOpts(model: string): Record<string, unknown> {
+  const eff = env("AI_REASONING_EFFORT");
+  if (eff === "off") return {};
+  if (/gpt-oss/i.test(model)) return { reasoning_effort: eff || "low" };
+  if (/qwen3/i.test(model)) return { reasoning_effort: eff || "none" };
+  return {};
+}
+export const isReasoning = (model: string): boolean => /gpt-oss|qwen3|deepseek-r1|reason/i.test(model);
+const budget = (p: Provider, n: number): number => (isReasoning(p.model) ? n + int("AI_REASONING_TOKENS", 1200) : n);
+
+// سجل الأخطاء: يظهر في Supabase ← Edge Functions ← ai-gateway ← Logs. ما فيه المفتاح أبدًا.
+export function hideSecrets(t: string): string {
+  return String(t || "")
+    .replace(/gsk_[A-Za-z0-9]+/g, "gsk_***")
+    .replace(/sk-[A-Za-z0-9_-]{8,}/g, "sk-***")
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer ***")
+    .replace(/\s+/g, " ")
+    .slice(0, 300);
+}
+export function logErr(where: string, detail: string): void {
+  try {
+    console.error("[ai-gateway] " + where + ": " + hideSecrets(detail));
+  } catch (_e) { /* السجل ما يوقف الطلب */ }
+}
+async function logHttp(where: string, p: Provider, r: Response): Promise<void> {
+  const body = await r.text().catch(() => "");
+  logErr(where, p.name + " " + p.model + " HTTP " + r.status + " " + body);
+}
+
 async function complete(p: Provider, messages: unknown[], maxTokens: number): Promise<{ text: string } | { status: number }> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), int("AI_TIMEOUT_MS", 20000));
@@ -143,13 +178,21 @@ async function complete(p: Provider, messages: unknown[], maxTokens: number): Pr
       method: "POST",
       signal: ctl.signal,
       headers: { Authorization: "Bearer " + p.key, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: p.model, messages, temperature: 0.4, max_tokens: maxTokens }),
+      body: JSON.stringify({ model: p.model, messages, temperature: 0.4, max_tokens: budget(p, maxTokens), ...reasoningOpts(p.model) }),
     });
-    if (!r.ok) return { status: r.status };
+    if (!r.ok) {
+      await logHttp("complete", p, r);
+      return { status: r.status };
+    }
     const j = await r.json().catch(() => null);
-    const text = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-    return typeof text === "string" && text.trim() ? { text } : { status: 502 };
-  } catch (_e) {
+    const c = j && j.choices && j.choices[0];
+    const text = c && c.message && c.message.content;
+    const clean = typeof text === "string" ? cleanOut(text, 4000) : "";
+    if (clean) return { text };
+    logErr("complete", p.name + " " + p.model + " empty answer, finish_reason=" + (c && c.finish_reason));
+    return { status: 502 };
+  } catch (e) {
+    logErr("complete", p.name + " " + p.model + " " + (e && (e as Error).name === "AbortError" ? "timeout" : String(e)));
     return { status: 504 };
   } finally {
     clearTimeout(t);
@@ -295,7 +338,10 @@ async function rpc(supaUrl: string, apikey: string, auth: string, fn: string, ar
     headers: { Authorization: auth, apikey, "Content-Type": "application/json" },
     body: JSON.stringify(args),
   });
-  if (!r.ok) return { error: r.status === 404 ? "not_installed" : "unavailable" };
+  if (!r.ok) {
+    logErr("rpc " + fn, "HTTP " + r.status + " " + (await r.text().catch(() => "")));
+    return { error: r.status === 404 ? "not_installed" : "unavailable" };
+  }
   return await r.json().catch(() => ({ error: "unavailable" }));
 }
 
@@ -372,13 +418,22 @@ async function completeTools(p: Provider, messages: unknown[], choice: unknown):
       method: "POST",
       signal: ctl.signal,
       headers: { Authorization: "Bearer " + p.key, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: p.model, messages, tools: TOOLS, tool_choice: choice, temperature: 0.2, max_tokens: 600 }),
+      body: JSON.stringify({ model: p.model, messages, tools: TOOLS, tool_choice: choice, temperature: 0.2, max_tokens: budget(p, 700), ...reasoningOpts(p.model) }),
     });
-    if (!r.ok) return { status: r.status };
+    if (!r.ok) {
+      await logHttp("assist", p, r);
+      return { status: r.status };
+    }
     const j = await r.json().catch(() => null);
-    const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+    const c = j && j.choices && j.choices[0];
+    const msg = c && c.message;
+    if (msg && typeof msg.content === "string") msg.content = msg.content.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    if (msg && !msg.content && !(Array.isArray(msg.tool_calls) && msg.tool_calls.length)) {
+      logErr("assist", p.name + " " + p.model + " empty answer, finish_reason=" + (c && c.finish_reason));
+    }
     return msg ? { msg } : { status: 502 };
-  } catch (_e) {
+  } catch (e) {
+    logErr("assist", p.name + " " + p.model + " " + (e && (e as Error).name === "AbortError" ? "timeout" : String(e)));
     return { status: 504 };
   } finally {
     clearTimeout(t);
@@ -402,10 +457,14 @@ async function assistWith(p: Provider, ctx: Ctx, base: unknown[], intent: string
       const text = typeof r.msg.content === "string" ? r.msg.content : "";
       return text.trim() ? text : null;
     }
-    messages.push({ role: "assistant", content: r.msg.content || "", tool_calls: calls });
-    for (const c of calls) {
+    const norm = calls.map((c: any, i: number) => {
       const fn = c && c.function ? c.function : {};
-      messages.push({ role: "tool", tool_call_id: c.id, content: await runTool(ctx, String(fn.name || ""), fn.arguments) });
+      const args = typeof fn.arguments === "string" ? fn.arguments : JSON.stringify(fn.arguments || {});
+      return { id: (c && c.id) || "call_" + round + "_" + i, type: "function", function: { name: String(fn.name || ""), arguments: args } };
+    });
+    messages.push({ role: "assistant", content: r.msg.content || "", tool_calls: norm });
+    for (const c of norm) {
+      messages.push({ role: "tool", tool_call_id: c.id, content: await runTool(ctx, c.function.name, c.function.arguments) });
     }
   }
   return null;
@@ -468,7 +527,10 @@ export async function handle(req: Request): Promise<Response> {
 
   if (task === "ping") return json(200, { ok: true, ready: providers().length > 0 });
   if (task !== "chat" && task !== "describe" && task !== "assist") return fail(400, "bad_request");
-  if (!providers().length) return fail(503, "not_ready");
+  if (!providers().length) {
+    logErr("config", "no provider key: add the GROQ_API_KEY secret");
+    return fail(503, "not_ready");
+  }
 
   const messages = task === "chat" ? buildChat(body) : task === "assist" ? buildAssist(body) : buildDescribe(body);
   if (!messages) return fail(400, "bad_request");

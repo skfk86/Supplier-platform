@@ -73,13 +73,30 @@ npx supabase functions deploy ai-gateway --project-ref zqbaogmmeapfhwnegfau
 
 | السر | الافتراضي | الفائدة |
 |---|---|---|
-| `AI_MODEL` | `llama-3.3-70b-versatile` | نموذج Groq. `llama-3.1-8b-instant` أسرع وأرخص |
+| `AI_MODEL` | `openai/gpt-oss-120b` | نموذج Groq. اكتب اسم نموذج موجود في حسابك بالضبط (قائمة النماذج في لوحة Groq). `openai/gpt-oss-20b` أسرع وأرخص |
+| `AI_REASONING_EFFORT` | `low` | مقدار «التفكير» قبل الرد لنماذج gpt-oss (`low` أو `medium` أو `high`). اكتب `off` عشان ما يترسل الخيار ده للمزوّد أصلًا |
+| `AI_REASONING_TOKENS` | `1200` | كلمات إضافية للتفكير فوق طول الرد، عشان الرد ما يطلع فاضي |
 | `AI_DAILY_CHAT` | `30` | أسئلة المساعد لكل مستخدم في اليوم |
 | `AI_DAILY_DESCRIBE` | `20` | أوصاف المنتجات لكل مستخدم في اليوم |
 | `AI_DAILY_DATA` | `20` | أسئلة البيانات (`assist`) لكل مستخدم في اليوم |
 | `AI_TIMEOUT_MS` | `20000` | أقصى انتظار للرد |
 | `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` | Groq | لتغيير المزوّد بأي خدمة متوافقة مع OpenAI |
 | `AI_FALLBACK_API_KEY` / `AI_FALLBACK_BASE_URL` / `AI_FALLBACK_MODEL` | فارغ | مزوّد احتياطي لو Groq وقف |
+
+## لو المساعد ما اشتغل
+
+1. افتح Supabase ← Edge Functions ← `ai-gateway` ← **Logs**.
+2. أي مشكلة بتظهر في سطر يبدأ بـ `[ai-gateway]`، فيه اسم النموذج ورقم رد Groq وأول 300 حرف من رسالته. المفتاح ما بيظهر في السجل أبدًا.
+
+| الرسالة في السجل | المعنى والحل |
+|---|---|
+| `HTTP 404` مع `model_not_found` | اسم النموذج غلط أو مش متاح لمفتاحك. صحّح `AI_MODEL` |
+| `HTTP 401` | المفتاح غلط. احفظ مفتاح Groq من جديد في `GROQ_API_KEY` |
+| `HTTP 429` | خلص حد Groq المجاني مؤقتًا. انتظر شوية |
+| `empty answer` مع `finish_reason length` | الرد اتقطع. زِد `AI_REASONING_TOKENS` |
+| `no provider key` | ما في سر `GROQ_API_KEY` أصلًا |
+
+التطبيق بيسأل الدالة «جاهز؟» مرة كل 10 دقائق لو الرد نعم، وكل دقيقة لو الرد لا. يعني بعد ما تصلح الإعدادات، اقفل المساعد وافتحه بعد دقيقة.
 
 ## الإيقاف
 

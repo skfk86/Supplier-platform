@@ -13,6 +13,7 @@
 
   var FN = "ai-gateway";
   var PROBE_TTL = 10 * 60 * 1000;
+  var PROBE_OFF_TTL = 60 * 1000;
   var probe = { at: 0, ready: null, p: null };
 
   var T = {
@@ -30,6 +31,7 @@
     hint: "الوصف المقترح يعتمد على البيانات التي كتبتها فقط. راجعه قبل الحفظ.",
     dataBadge: "من بياناتك في مَوْرِد",
     dataLimit: "وصلت للحد اليومي لأسئلة بياناتك. حاول مرة أخرى غدًا.",
+    cmpAsk: "اكتب اسم المنتج والكمية، مثل: «500 كجم سكر». بقارن ليك عروض الموردين الحقيقية في مَوْرِد وأقولك الأنسب.",
     dataOff: "قراءة بياناتك بالمساعد لسه ما اتفعّلت.",
     rfqOpen: "افتح طلب التسعير",
     rfqHint: "النموذج بيتعبأ بالمعلومات دي، وإنت تراجعه وترسله بنفسك.",
@@ -93,7 +95,8 @@
   function ready() {
     if (!client() || !loggedIn()) return Promise.resolve(false);
     var now = Date.now();
-    if (probe.ready !== null && now - probe.at < PROBE_TTL) return Promise.resolve(probe.ready);
+    // «جاهز» يتحفظ 10 دقائق، و«ما جاهز» دقيقة بس، عشان لو الدالة اتصلحت المساعد يلقطها بسرعة.
+    if (probe.ready !== null && now - probe.at < (probe.ready ? PROBE_TTL : PROBE_OFF_TTL)) return Promise.resolve(probe.ready);
     if (probe.p) return probe.p;
     probe.p = call({ task: "ping" }).then(function (d) {
       probe.ready = !!(d && d.ok && d.ready);
@@ -130,6 +133,9 @@
   }
 
   var tagQ = [];
+  var CMP_SUG = { recommend: 1, compare_prices: 1 };
+  var CMP_WAIT = 10 * 60 * 1000;
+  var cmpWait = null;
 
   async function askData(message, intent, ctx) {
     if (!(await ready())) return null;
@@ -292,6 +298,25 @@
     var local = M.localEngine;
     M.registerEngine({
       respond: async function (message, ctx) {
+        // زرّا «ما أنسب مورد لي؟» و«قارن الأسعار» الجاهزين: لو أسئلة البيانات شغالة، نسأل عن المنتج
+        // ونودّي الرد الجاي لمقارنة العروض الحقيقية بدل الحساب المحلي.
+        var sug = ctx && ctx.source === "suggestion";
+        if (sug) cmpWait = null;
+        if (sug && CMP_SUG[ctx.intent] && !DATA_OFF && (await ready())) {
+          cmpWait = { at: Date.now(), label: String(message || ""), intent: ctx.intent };
+          return { text: T.cmpAsk };
+        }
+        if (cmpWait && !sug) {
+          var cw = cmpWait;
+          cmpWait = null;
+          if (Date.now() - cw.at < CMP_WAIT && !dataIntent(message, ctx)) {
+            var cr = await askData("قارن عروض " + String(message || "").trim(), "compare", ctx);
+            if (cr) return cr;
+            // ما اشتغل: نرجع لنفس مسار المساعد المحلي كأن الزر اتضغط هسي.
+            await local.respond(cw.label, { source: "suggestion", intent: cw.intent, history: ctx && ctx.history });
+            return local.respond(message, ctx);
+          }
+        }
         var intent = dataIntent(message, ctx);
         if (intent) {
           var dr = await askData(message, intent, ctx);
