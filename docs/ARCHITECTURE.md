@@ -64,6 +64,12 @@
 | `android/.../MainActivity.java` | تسجيل Plugin الطباعة وإنشاء قناة الإشعارات `mawrid_notifications` |
 | `res/drawable-*/ic_stat_mawrid.png` | أيقونة الإشعار، مولّدة بـ `scripts/generate-android-notification-icon.py` |
 
+### تعديلات مباشرة على ملفات الواجهة الأصلية
+
+| الملف | التعديل |
+|---|---|
+| `www/assets/madad-affiliate.ca57b121dc.js` | `baseUrl()` و`webHost()`: رابط التسويق جوه التطبيق أو على `localhost` بيطلع على `MAWRID_APP_URL` (`https://mawrid-trade.com`). للرجوع: رجّع `baseUrl` لـ `location.href` بدون `?` و`#` (16 ديسمبر 2026) |
+
 ## إزالة أي تعديل
 
 1. احذف `www/assets/mawrid-<الاسم>.v1.js` و`.css`.
