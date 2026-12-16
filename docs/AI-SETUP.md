@@ -11,6 +11,7 @@
    └─ supa.functions.invoke('ai-gateway')  ← بتسجيل دخول المستخدم
         ├─ يتأكد من المستخدم (auth/v1/user)
         ├─ يخصم من الحد اليومي (rpc ai_take_quota)
+        ├─ assist: يقرأ بيانات المستخدم نفسه (rpc ai_ctx_*) بتوكنه هو
         └─ يكلّم Groq (OpenAI-compatible) بمفتاح من الأسرار
 ```
 
@@ -18,6 +19,7 @@
 |---|---|---|
 | `chat` | بحث المساعد ما لقى نتيجة، أو ما فهم السؤال، أو سؤال عن الحساب | 30 في اليوم |
 | `describe` | زر «اكتب الوصف بالذكاء» | 20 في اليوم |
+| `assist` | أسئلة بيانات المستخدم نفسه: مبيعاته، طلباته، الفاضل عليه، مقارنة العروض، تجهيز طلب تسعير | 20 في اليوم |
 | `ping` | فحص الجاهزية، ما يخصم ولا يكلّم Groq | بدون حد |
 
 ## الخطوات
@@ -50,6 +52,15 @@ npx supabase secrets set GROQ_API_KEY=المفتاح_هنا --project-ref zqbaog
 npx supabase functions deploy ai-gateway --project-ref zqbaogmmeapfhwnegfau
 ```
 
+### 4.5 قراءة بيانات المستخدم (مهمة `assist`)
+
+بعد ما الخطوات 1 لحد 4 تكون اشتغلت:
+
+1. في SQL Editor لمشروع Mawrid-trade، ألصق محتوى [`docs/sql/ai-data.sql`](sql/ai-data.sql) وشغّله. آخر سطر يرجع 6 أعمدة، ولازم كلها `true`: `quota_data_ok` و`sales_invoker` و`orders_invoker` و`offers_invoker` و`signed_in_ok` و`anon_blocked`.
+2. أعد نشر `ai-gateway` بآخر نسخة من `index.ts` (نفس الخطوة 4). **Verify JWT** يفضل شغّال.
+
+الدوال الثلاثة (`ai_ctx_supplier_sales` و`ai_ctx_my_orders` و`ai_ctx_offers`) للقراءة فقط وتعمل بصلاحيات المستخدم، وتفلتر بـ`auth.uid()` جوه كل استعلام. قبل الخطوة دي التطبيق بيرجع للمساعد العادي تلقائيًا.
+
 ### 5. التجربة
 
 افتح التطبيق بحساب عادي، واسأل «مساعد التاجر» سؤالًا عامًا. ثم جرّب الزر في إضافة منتج. القائمة الكاملة في [`QA-CHECKLIST.md`](QA-CHECKLIST.md).
@@ -61,6 +72,7 @@ npx supabase functions deploy ai-gateway --project-ref zqbaogmmeapfhwnegfau
 | `AI_MODEL` | `llama-3.3-70b-versatile` | نموذج Groq. `llama-3.1-8b-instant` أسرع وأرخص |
 | `AI_DAILY_CHAT` | `30` | أسئلة المساعد لكل مستخدم في اليوم |
 | `AI_DAILY_DESCRIBE` | `20` | أوصاف المنتجات لكل مستخدم في اليوم |
+| `AI_DAILY_DATA` | `20` | أسئلة البيانات (`assist`) لكل مستخدم في اليوم |
 | `AI_TIMEOUT_MS` | `20000` | أقصى انتظار للرد |
 | `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` | Groq | لتغيير المزوّد بأي خدمة متوافقة مع OpenAI |
 | `AI_FALLBACK_API_KEY` / `AI_FALLBACK_BASE_URL` / `AI_FALLBACK_MODEL` | فارغ | مزوّد احتياطي لو Groq وقف |

@@ -1,6 +1,9 @@
 /* MAWRID — المساعد الذكي عبر Groq (من خلال دالة ai-gateway في Supabase)
    A1: مساعد التاجر يجاوب بالذكاء لما البحث المحلي ما يلقى نتيجة أو ما يفهم السؤال.
    A2: زر «اكتب الوصف» في نماذج المنتج (إضافة وتعديل).
+   A3: المساعد يحلل بيانات المستخدم نفسه: ملخص مبيعات المورد واقتراح الأسعار، مقارنة عروض منتج
+       وتجهيز طلب تسعير للتاجر، وحالة الطلبات والفاضل على المستخدم. القراءة بصلاحيات المستخدم بس
+       (دوال ai_ctx_* في قاعدة البيانات)، وطلب التسعير بيتعبأ والمستخدم يرسله بنفسه.
    - التطبيق ما فيه أي مفتاح. الطلب يمشي بجلسة المستخدم نفسه.
    - ما بنرسل بيانات شخصية: الأرقام الطويلة والبريد بتتشال قبل الإرسال، وهنا وفي الدالة.
    - لو الدالة لسه ما اتنشرت أو المفتاح ما اتضاف، الميزة بتختفي بهدوء والتطبيق يشتغل زي قبل. */
@@ -24,7 +27,16 @@
     busy: "جارٍ الكتابة…",
     undo: "رجّع الوصف السابق",
     done: "كتبت الوصف. راجعه وعدّله قبل الحفظ.",
-    hint: "الوصف المقترح يعتمد على البيانات التي كتبتها فقط. راجعه قبل الحفظ."
+    hint: "الوصف المقترح يعتمد على البيانات التي كتبتها فقط. راجعه قبل الحفظ.",
+    dataBadge: "من بياناتك في مَوْرِد",
+    dataLimit: "وصلت للحد اليومي لأسئلة بياناتك. حاول مرة أخرى غدًا.",
+    dataOff: "قراءة بياناتك بالمساعد لسه ما اتفعّلت.",
+    rfqOpen: "افتح طلب التسعير",
+    rfqHint: "النموذج بيتعبأ بالمعلومات دي، وإنت تراجعه وترسله بنفسك.",
+    rfqQty: "الكمية",
+    rfqUnit: "الوحدة",
+    rfqDate: "التسليم",
+    chipsLabel: "أسئلة عن بياناتك"
   };
 
   function scrub(s, max) {
@@ -101,12 +113,153 @@
     return T.fail;
   }
 
+  /* ---------- A3: أسئلة البيانات ---------- */
+  var DATA_OFF = false;
+  var INTENTS = [
+    ["rfq", /(جه?ّ?ز|جهزلي|اعمل|اعملي|أنشئ|انشئ|ابدأ|سوّي|سوي|اكتب)[^\n]{0,15}طلب\s*(عرض\s*)?(تسعير|أسعار|اسعار)/],
+    ["compare", /(قارن|قارنلي|مقارنة)[^\n]{0,12}عروض|(أحسن|احسن|أفضل|افضل|أرخص|ارخص)\s+(عرض|العروض)/],
+    ["sales", /مبيعاتي|مبيعات\s*(الشهر|الأسبوع|الاسبوع|اليوم)|(أكثر|اكثر)\s+(منتج|منتجات|المنتجات)[^\n]{0,15}(مبيع|بيع|بيتباع|يتباع|تباع|طلب)|اقترح\s*(لي\s*)?(سعر|أسعار|اسعار|تسعير)|كم\s+بعت|إيراداتي|ايراداتي|أرباحي|ارباحي/],
+    ["pending", /(شنو|ايش|إيش|وش|ماذا|شو)\s+(الفاضل|المتبقي|المطلوب|الباقي)|(الفاضل|المطلوب|الباقي)\s+(عل(ي|يّ)|من(ي|ّي))|(شنو|ايش|إيش)\s+عل(ي|يّ)(?=\s|$|[؟?])/],
+    ["orders", /وين\s+(طلبي|طلبيتي|الطلب|طلباتي)|حال(ة|ت)\s+(طلبي|الطلب|طلباتي|طلبيتي)|طلبي\s+(وصل|وين|اتأخر|متأخر)|(متى|متين)\s+(يوصل|بيصل)\s+طلبي|آخر\s+طلباتي|اخر\s+طلباتي|^طلباتي$/]
+  ];
+  function dataIntent(msg, ctx) {
+    if (DATA_OFF || (ctx && ctx.source === "suggestion")) return "";
+    var m = String(msg || "").trim();
+    for (var i = 0; i < INTENTS.length; i++) if (INTENTS[i][1].test(m)) return INTENTS[i][0];
+    return "";
+  }
+
+  var tagQ = [];
+
+  async function askData(message, intent, ctx) {
+    if (!(await ready())) return null;
+    var d = await call({ task: "assist", intent: intent, role: role(), message: scrub(message, 500), history: history(ctx) });
+    if (d.ok && d.text) {
+      tagQ.push({ label: T.dataBadge, draft: d.rfq_draft || null });
+      return { text: d.text };
+    }
+    if (d.error === "rate_limited") return { text: T.dataLimit };
+    if (d.error === "data_not_ready") { DATA_OFF = true; document.documentElement.classList.remove("mw-ai-data"); return null; }
+    if (d.error === "not_ready") markOff();
+    return null;
+  }
+
+  function draftCard(dr) {
+    var box = document.createElement("div");
+    box.className = "mw-rfq";
+    var h = document.createElement("div");
+    h.className = "mw-rfq-h";
+    h.textContent = dr.product_name;
+    box.appendChild(h);
+    var facts = [[T.rfqQty, dr.quantity != null ? Number(dr.quantity).toLocaleString("en-US") + (dr.unit ? " " + dr.unit : "") : ""], [T.rfqDate, dr.delivery_date || ""]];
+    var ul = document.createElement("div");
+    ul.className = "mw-rfq-f";
+    facts.forEach(function (f) {
+      if (!f[1]) return;
+      var r = document.createElement("span");
+      var b = document.createElement("b"); b.textContent = f[0];
+      r.appendChild(b); r.appendChild(document.createTextNode(" " + f[1]));
+      ul.appendChild(r);
+    });
+    if (ul.childNodes.length) box.appendChild(ul);
+    if (dr.specifications) { var sp = document.createElement("div"); sp.className = "mw-rfq-s"; sp.textContent = dr.specifications; box.appendChild(sp); }
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mw-rfq-b";
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg><span></span>';
+    btn.lastChild.textContent = T.rfqOpen;
+    btn.addEventListener("click", function () { openRfq(dr); });
+    box.appendChild(btn);
+    var hint = document.createElement("div");
+    hint.className = "mw-rfq-n";
+    hint.textContent = T.rfqHint;
+    box.appendChild(hint);
+    return box;
+  }
+
+  function openRfq(dr) {
+    var go2 = window.rfqFor;
+    if (typeof go2 !== "function") { say(T.fail); return; }
+    try { if (window.MADAD_AI && window.MADAD_AI.minimize) window.MADAD_AI.minimize(); } catch (e) {}
+    go2(dr.product_name, 0);
+    var n = 0;
+    (function fill() {
+      var q = document.getElementById("rq"), s = document.getElementById("rs"), dd = document.getElementById("rd");
+      if (!q) { if (++n < 30) setTimeout(fill, 100); return; }
+      var set = function (el, v) { if (el && v && !el.value) { el.value = v; try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} } };
+      set(q, dr.quantity != null ? String(dr.quantity) : "");
+      var spec = [dr.unit ? T.rfqUnit + ": " + dr.unit : "", dr.specifications || ""].filter(Boolean).join("\n");
+      set(s, spec);
+      if (dd && dr.delivery_date && dd.min && dr.delivery_date < dd.min) dr = Object.assign({}, dr, { delivery_date: "" });
+      set(dd, dr.delivery_date || "");
+      try { (q.value ? (s || q) : q).focus(); } catch (e) {}
+    })();
+  }
+
+  var CHIPS = {
+    supplier: [
+      { t: "ملخص مبيعاتي هذا الشهر", send: 1 },
+      { t: "أكثر منتجاتي مبيعًا", send: 1, q: "شنو أكثر منتجاتي مبيعًا؟" },
+      { t: "اقترح أسعار لمنتجاتي", send: 1 },
+      { t: "شنو الفاضل عليّ؟", send: 1 }
+    ],
+    buyer: [
+      { t: "وين طلبي؟", send: 1 },
+      { t: "شنو الفاضل عليّ؟", send: 1 },
+      { t: "قارن عروض منتج", q: "قارن عروض " },
+      { t: "جهّز طلب تسعير", q: "جهّز طلب تسعير " }
+    ]
+  };
+
+  function chipsBar() {
+    var foot = document.querySelector(".mdai-panel .mdai-foot");
+    if (!foot) return;
+    var r = role();
+    var old = document.querySelector(".mw-dq");
+    if (old && old.dataset.role === r) return;
+    if (old) old.remove();
+    var bar = document.createElement("div");
+    bar.className = "mw-dq";
+    bar.dataset.role = r;
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", T.chipsLabel);
+    CHIPS[r].forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mw-dq-c";
+      b.style.setProperty("--i", i);
+      b.textContent = c.t;
+      b.addEventListener("click", function () {
+        var inp = foot.querySelector(".mdai-in");
+        if (!inp) return;
+        inp.value = c.q || c.t;
+        try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+        if (c.send) {
+          if (typeof foot.requestSubmit === "function") foot.requestSubmit();
+          else foot.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        } else {
+          inp.focus();
+          try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
+        }
+      });
+      bar.appendChild(b);
+    });
+    foot.parentNode.insertBefore(bar, foot);
+  }
+
+  function syncData() {
+    if (!document.querySelector(".mdai-panel .mdai-foot")) return;
+    ready().then(function (ok) {
+      document.documentElement.classList.toggle("mw-ai-data", ok && !DATA_OFF && loggedIn());
+      if (ok && !DATA_OFF) chipsBar();
+    });
+  }
+
   /* ---------- A1: مساعد التاجر ---------- */
   var ASK_KIND = "تبحث عن منتج أم عن مورد؟ اكتب اسمه.";
   // رد المساعد المحلي حين يظن السؤال عن الحسابات أو الطلبات (مثل «كيف أوثق حسابي»).
   // الذكاء لا يرى أي بيانات، فيشرح مكان الخدمة في التطبيق فقط.
   var PRIV = /^لا أستطيع عرض الطلبات أو الحسابات/;
-  var tagNext = 0;
 
   function needsAI(r, ctx) {
     if (ctx && ctx.source === "suggestion") return null;
@@ -136,12 +289,17 @@
     var local = M.localEngine;
     M.registerEngine({
       respond: async function (message, ctx) {
+        var intent = dataIntent(message, ctx);
+        if (intent) {
+          var dr = await askData(message, intent, ctx);
+          if (dr) return dr;
+        }
         var r = await local.respond(message, ctx);
         var why = needsAI(r, ctx);
         if (!why) return r;
         if (!(await ready())) return r;
         var d = await call({ task: "chat", role: role(), message: scrub(message, 500), history: history(ctx), note: why });
-        if (d.ok && d.text) { tagNext++; return { text: d.text }; }
+        if (d.ok && d.text) { tagQ.push({ label: T.badge, draft: null }); return { text: d.text }; }
         if (d.error === "rate_limited") return { text: (r && r.text ? r.text + "\n\n" : "") + T.limit }; // نتيجة فاضية، فالنص يكفي
         if (d.error === "not_ready") markOff();
         return r;
@@ -149,8 +307,8 @@
     });
     if (typeof M.on === "function") {
       M.on("message", function (m) {
-        if (!tagNext || !m || m.role !== "assistant") return;
-        tagNext--;
+        if (!tagQ.length || !m || m.role !== "assistant") return;
+        var tg = tagQ.shift();
         setTimeout(function () {
           var list = document.querySelectorAll(".mdai-body .mdai-m--bot");
           var w = list[list.length - 1];
@@ -159,8 +317,9 @@
           var b = document.createElement("div");
           b.className = "mw-ai-tag";
           b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span></span>';
-          b.lastChild.textContent = T.badge;
+          b.lastChild.textContent = tg.label;
           w.insertBefore(b, w.firstChild);
+          if (tg.draft) w.appendChild(draftCard(tg.draft));
         }, 0);
       });
     }
@@ -253,17 +412,19 @@
   /* ---------- التشغيل ---------- */
   var tries = 0;
   (function waitEngine() {
-    if (wrapEngine() || ++tries > 40) return;
+    if (wrapEngine()) { syncData(); return; }
+    if (++tries > 40) return;
     setTimeout(waitEngine, 250);
   })();
 
-  var mo = new MutationObserver(function () { clearTimeout(mo.__t); mo.__t = setTimeout(attach, 60); });
+  var mo = new MutationObserver(function () { clearTimeout(mo.__t); mo.__t = setTimeout(function () { attach(); syncData(); }, 60); });
   function start() {
     attach();
+    syncData();
     mo.observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
 
-  window.mwAI = { call: call, ready: ready, scrub: scrub, needsAI: needsAI, _probe: probe };
+  window.mwAI = { call: call, ready: ready, scrub: scrub, needsAI: needsAI, dataIntent: dataIntent, openRfq: openRfq, _probe: probe };
 })();
