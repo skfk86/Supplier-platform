@@ -347,10 +347,77 @@
     }
   }
 
+  /* ---------- phone-number warning in inquiry chats ---------- */
+  // لو زول كتب رقم تلفون في استفسار قبل الطلب، بنوريه تنبيه لطيف فوق خانة الكتابة إنو الطلب جوه التطبيق
+  // أضمن. التنبيه بس: الرسالة ما بتتغير وما بتتمنع، وما بنرسل أي حاجة للخادم.
+  var PH_DIG = /[\u0660-\u0669\u06F0-\u06F9]/g;
+  var PH_RUN = /\+?\d[\d\s\-.()\u00A0\u200F\u200E]{6,}\d/g;
+  var PH_WORD = /(رقمي|رقم\s*(ال)?(تلفون|تليفون|هاتف|جوال|موبايل|الواتس|واتس|واتساب)|تلفوني|تليفوني|جوالي|موبايلي|واتس|واتساب|whats\s*app|wa\.me|اتصل|اتصلي|كلمني|كلّمني|اضرب\s*لي|ضرب\s*لي|call\s*me)/i;
+  function looksPhone(text) {
+    var t = String(text || "").replace(PH_DIG, function (d) {
+      var c = d.charCodeAt(0);
+      return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660);
+    });
+    if (/wa\.me\/\d|api\.whatsapp\.com|t\.me\//i.test(t)) return true;
+    var word = PH_WORD.test(t);
+    var m, runs = t.match(PH_RUN) || [];
+    for (var i = 0; i < runs.length; i++) {
+      m = runs[i];
+      var d = m.replace(/\D/g, ""), plus = m.charAt(0) === "+";
+      if (/^(00)?249[19]\d{8}$/.test(d)) return true;       // +249 9x / +249 1x
+      if (/^0[19]\d{8}$/.test(d)) return true;               // 09xxxxxxxx / 01xxxxxxxx
+      if ((plus || /^00/.test(d)) && d.replace(/^00/, "").length >= 9) return true; // أي رقم دولي
+      if (word && d.length >= 8) return true;                 // «رقمي 912 345 678»
+    }
+    return false;
+  }
+  var PH_TITLE = "شكلك كتبت رقم تلفون";
+  var PH_TEXT = "الاتفاق والطلب جوه مَوْرِد أضمن ليك: لو حصلت أي مشكلة بنقدر نساعدك، وكل التفاصيل بتكون محفوظة هنا. تقدر ترسل الرسالة عادي.";
+  var phHidden = {};
+  function phoneBox(cp) {
+    var box = cp.querySelector(".mw-ph");
+    if (box) return box;
+    box = el("div", "mw-ph");
+    box.setAttribute("role", "status");
+    box.setAttribute("aria-live", "polite");
+    box.hidden = true;
+    box.innerHTML = '<svg class="mw-ph-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/><path d="M12 8v4M12 15.5v.5"/></svg><div class="mw-ph-t"><b></b><span></span></div><button type="button" class="mw-ph-x" aria-label="إخفاء التنبيه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    box.querySelector("b").textContent = PH_TITLE;
+    box.querySelector("span").textContent = PH_TEXT;
+    box.querySelector(".mw-ph-x").addEventListener("click", function () {
+      phHidden[openId()] = 1;
+      box.hidden = true;
+      box.classList.remove("is-on");
+    });
+    cp.insertBefore(box, cp.firstChild);
+    return box;
+  }
+  function checkPhone() {
+    var id = openId();
+    var t = document.getElementById("mcThread") || document;
+    var cp = t.querySelector(".mc-cp");
+    var ta = document.getElementById("mcTa");
+    if (!cp || !ta) return;
+    var on = !!(id && INQ[id] && looksPhone(ta.value));
+    if (!ta.value.trim()) delete phHidden[id];
+    if (on && phHidden[id]) on = false;
+    var box = cp.querySelector(".mw-ph");
+    if (!on) { if (box && !box.hidden) { box.hidden = true; box.classList.remove("is-on"); } return; }
+    box = phoneBox(cp);
+    if (box.hidden) { box.hidden = false; void box.offsetWidth; box.classList.add("is-on"); }
+  }
+  var phT = 0;
+  document.addEventListener("input", function (e) {
+    if (!e.target || e.target.id !== "mcTa") return;
+    clearTimeout(phT);
+    phT = setTimeout(function () { try { checkPhone(); } catch (x) {} }, 180);
+  }, true);
+
   function run() {
     tryPatch();
     try { addButtons(); } catch (e) {}
     try { dressThread(); dressList(); } catch (e) {}
+    try { checkPhone(); } catch (e) {}
   }
   var q = false;
   function sched() { if (q) return; q = true; (window.requestAnimationFrame || setTimeout)(function () { q = false; run(); }); }
@@ -360,5 +427,5 @@
     try { new MutationObserver(sched).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  window.__mwTalk = { inq: INQ, patch: patch, fixMessages: fixMessages, signed: SIGNED, off: OFF, addButtons: addButtons };
+  window.__mwTalk = { looksPhone: looksPhone, checkPhone: checkPhone, inq: INQ, patch: patch, fixMessages: fixMessages, signed: SIGNED, off: OFF, addButtons: addButtons };
 })();

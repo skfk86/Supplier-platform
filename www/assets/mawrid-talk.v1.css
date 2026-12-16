@@ -62,6 +62,26 @@
 .mw-inq-chip:active{transform:scale(.96);background:var(--pt-l)}
 .mw-inq-chip:focus-visible{outline:2px solid var(--pt);outline-offset:2px}
 
+/* phone-number warning above the composer (inquiry chats only) */
+.mw-ph{--ph:#B54708;--ph-l:#FFF8EC;--ph-b:#F5C36B;display:flex;align-items:flex-start;gap:10px;margin:0 0 8px;padding:10px 12px;
+ border-radius:14px;background:var(--ph-l);border:1px solid var(--ph-b);color:var(--ink);font-size:12.5px;line-height:1.6;
+ box-shadow:0 6px 16px -12px rgba(181,71,8,.55)}
+html[data-theme=dark] .mw-ph{--ph:#FDB022;--ph-l:rgba(253,176,34,.10);--ph-b:rgba(253,176,34,.40)}
+.mw-ph[hidden]{display:none}
+.mw-ph.is-on{animation:mwPhIn .32s cubic-bezier(.2,.8,.2,1) both}
+.mw-ph-ic{flex:none;width:22px;height:22px;margin-top:1px;fill:none;stroke:var(--ph);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mw-ph.is-on .mw-ph-ic{animation:mwPhNudge .9s .25s ease-in-out 1}
+.mw-ph-t{flex:1;min-width:0}
+.mw-ph-t b{display:block;color:var(--ph);font-size:13px;font-weight:800;margin-bottom:1px}
+.mw-ph-t span{color:var(--mut)}
+.mw-ph-x{flex:none;width:28px;height:28px;margin:-4px 0 0;margin-inline-end:-4px;border:0;border-radius:50%;background:transparent;color:var(--mut);
+ display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease}
+.mw-ph-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.mw-ph-x:active{background:rgba(0,0,0,.06)}
+.mw-ph-x:focus-visible{outline:2px solid var(--ph);outline-offset:1px}
+@keyframes mwPhIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes mwPhNudge{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+
 @keyframes mwTalkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes mwTalkPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes mwTalkFade{from{opacity:0}to{opacity:1}}
@@ -69,7 +89,7 @@
 @keyframes mwTalkPulse{0%,100%{opacity:1}50%{opacity:.35}}
 
 @media (prefers-reduced-motion:reduce){
- .btn.mw-talk,.mw-talk-hint,.mc-ims,.mc-pdf,.mc-im img,.mc-at,.mc-st.mw-inq-empty,.mw-inq-chip,.mw-inq-pill::before{animation:none}
+ .btn.mw-talk,.mw-talk-hint,.mc-ims,.mc-pdf,.mc-im img,.mc-at,.mc-st.mw-inq-empty,.mw-inq-chip,.mw-inq-pill::before,.mw-ph.is-on,.mw-ph.is-on .mw-ph-ic{animation:none}
  .mw-talk.is-busy .mw-talk-ic{animation-duration:1.6s}
  .btn.mw-talk:active,.mc-im:active,.mc-pdf:active,.mc-at .x:active,.mw-inq-chip:active{transform:none}
 }
