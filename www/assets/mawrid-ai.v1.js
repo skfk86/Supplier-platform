@@ -31,6 +31,7 @@
     hint: "الوصف المقترح يعتمد على البيانات التي كتبتها فقط. راجعه قبل الحفظ.",
     dataBadge: "من بياناتك في مَوْرِد",
     dataLimit: "وصلت للحد اليومي لأسئلة بياناتك. حاول مرة أخرى غدًا.",
+    typing: "المساعد بيكتب…",
     cmpAsk: "اكتب اسم المنتج والكمية، مثل: «500 كجم سكر». بقارن ليك عروض الموردين الحقيقية في مَوْرِد وأقولك الأنسب.",
     dataOff: "قراءة بياناتك بالمساعد لسه ما اتفعّلت.",
     rfqOpen: "افتح طلب التسعير",
@@ -255,6 +256,7 @@
 
   function syncData() {
     if (!document.querySelector(".mdai-panel .mdai-foot")) return;
+    guardBusy();
     ready().then(function (ok) {
       document.documentElement.classList.toggle("mw-ai-data", ok && !DATA_OFF && loggedIn());
       if (ok && !DATA_OFF) chipsBar();
@@ -298,6 +300,11 @@
     var local = M.localEngine;
     M.registerEngine({
       respond: async function (message, ctx) {
+        var stop = typingOn();
+        try { return await respondInner(message, ctx); } finally { stop(); }
+      }
+    });
+    async function respondInner(message, ctx) {
         // زرّا «ما أنسب مورد لي؟» و«قارن الأسعار» الجاهزين: لو أسئلة البيانات شغالة، نسأل عن المنتج
         // ونودّي الرد الجاي لمقارنة العروض الحقيقية بدل الحساب المحلي.
         var sug = ctx && ctx.source === "suggestion";
@@ -331,10 +338,10 @@
         if (d.error === "rate_limited") return { text: (r && r.text ? r.text + "\n\n" : "") + T.limit }; // نتيجة فاضية، فالنص يكفي
         if (d.error === "not_ready") markOff();
         return r;
-      }
-    });
+    }
     if (typeof M.on === "function") {
       M.on("message", function (m) {
+        if (m && m.role === "assistant") setTimeout(showAnswer, 30);
         if (!tagQ.length || !m || m.role !== "assistant") return;
         var tg = tagQ.shift();
         setTimeout(function () {
@@ -353,6 +360,65 @@
     }
     M.__mwAI = true;
     return true;
+  }
+
+  /* ---------- مؤشر الكتابة ---------- */
+  // المساعد الأصلي ما عنده مؤشر انتظار. أثناء الرد بنعرض فقاعة نقاط، ونقفل الإرسال والأزرار
+  // عشان الرسائل ما تتراكم. النقاط بتظهر بعد 250ms بس، عشان الردود المحلية السريعة ما ترمش.
+  var busy = 0;
+  function mdaiBody() { return document.querySelector("#mdai .mdai-body"); }
+  function scrollEnd() { var b = mdaiBody(); if (b) b.scrollTop = b.scrollHeight; }
+  function typingOn() {
+    busy++;
+    var root = document.getElementById("mdai");
+    if (root) root.classList.add("mw-busy");
+    var send = document.querySelector("#mdai .mdai-send");
+    if (send) send.disabled = true;
+    var el = null;
+    var t = setTimeout(function () {
+      var b = mdaiBody();
+      if (!b) return;
+      el = document.createElement("div");
+      el.className = "mw-typing";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-label", T.typing);
+      el.innerHTML = "<span></span><span></span><span></span>";
+      b.appendChild(el);
+      scrollEnd();
+    }, 250);
+    return function () {
+      clearTimeout(t);
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      busy = Math.max(0, busy - 1);
+      if (busy) return;
+      if (root) root.classList.remove("mw-busy");
+      var inp = document.querySelector("#mdai .mdai-in");
+      if (send) send.disabled = !(inp && inp.value.trim());
+    };
+  }
+  // الرد الطويل: نوريك أوله بدل آخره. القصير: ننزل لآخر المحادثة.
+  function showAnswer() {
+    var b = mdaiBody();
+    if (!b) return;
+    var list = b.querySelectorAll(".mdai-m--bot");
+    var w = list[list.length - 1];
+    if (!w) return;
+    if (w.offsetHeight > b.clientHeight - 40) b.scrollTop += w.getBoundingClientRect().top - b.getBoundingClientRect().top - 8;
+    else scrollEnd();
+  }
+  // أثناء الانتظار: Enter والإرسال والأزرار الجاهزة ما بتشتغل.
+  function guardBusy() {
+    var root = document.getElementById("mdai");
+    if (!root || root.__mwGuard) return;
+    root.__mwGuard = true;
+    function stopIt(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    root.addEventListener("submit", function (e) { if (busy) stopIt(e); }, true);
+    root.addEventListener("keydown", function (e) { if (busy && e.key === "Enter" && !e.shiftKey && e.target && e.target.classList && e.target.classList.contains("mdai-in")) stopIt(e); }, true);
+    root.addEventListener("click", function (e) {
+      if (!busy) return;
+      var c = e.target && e.target.closest && e.target.closest("button[data-intent], .mw-dq-c, .mdai-send");
+      if (c) stopIt(e);
+    }, true);
   }
 
   /* ---------- A2: زر «اكتب الوصف» ---------- */
