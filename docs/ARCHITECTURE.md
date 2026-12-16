@@ -82,6 +82,7 @@
 | نص بطاقة رمز الدفع | `codeCard()` في `mawrid-pay.v1.js` |
 | نصوص تحذير التكرار للإدارة | `decorate()` في `mawrid-pay.v1.js` |
 | نص زر "راسل المورد" ومكانه | `makeBtn()` و`addButtons()` في `mawrid-talk.v1.js` |
+| أشكال رقم التلفون اللي بتطلّع التنبيه، ونص التنبيه | `looksPhone()` و`PH_TITLE` و`PH_TEXT` في `mawrid-talk.v1.js`، والشكل `.mw-ph` في `mawrid-talk.v1.css` |
 | رسائل أخطاء الرفع والإرسال | `TXT` في `mawrid-talk.v1.js` |
 | مدة صلاحية رابط الملف | `TTL` في `mawrid-talk.v1.js` (ثوانٍ) |
 | شرح حالة الطلب المغلق (رفض، انتهاء مهلة، إلغاء) | `STATES` في `mawrid-od.v1.js` |
