@@ -111,7 +111,7 @@
 | أزرار أسئلة البيانات للمورد والتاجر | `CHIPS` (قسم A3) في `mawrid-ai.v1.js` |
 | البيانات اللي يشوفها المساعد | الدوال `ai_ctx_*` في `docs/sql/ai-data.sql` |
 | أدوات المساعد وتعليماته في أسئلة البيانات | `TOOLS` و`assistSystem` في `supabase/functions/ai-gateway/index.ts` |
-| النموذج، والمزوّد، والحد اليومي | أسرار الدالة: `AI_MODEL` و`AI_PROVIDER` و`AI_BASE_URL` و`AI_DAILY_CHAT` و`AI_DAILY_DESCRIBE` و`AI_DAILY_DATA` |
+| النموذج، والمزوّد، والحد اليومي | أسرار الدالة: `AI_MODEL` و`AI_PROVIDER` و`AI_BASE_URL` و`AI_DAILY_CHAT` و`AI_DAILY_DESCRIBE` و`AI_DAILY_DATA` و`AI_REASONING_EFFORT` و`AI_REASONING_TOKENS`. النموذج الافتراضي `openai/gpt-oss-120b` |
 | تعليمات الذكاء (ما يقول وما لا يقول) | `chatSystem` و`buildDescribe` في `supabase/functions/ai-gateway/index.ts` |
 | سطر الشرح في خدمة العملاء ورابط المساعدة | قسم C2 في `mawrid-ux.v1.js` |
 | صيغ العدد مع "منتج" | `plural()` في قسم C4 |
