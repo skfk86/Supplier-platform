@@ -69,7 +69,6 @@
 | الملف | التعديل |
 |---|---|
 | `www/assets/madad-affiliate.ca57b121dc.js` | `baseUrl()` و`webHost()`: رابط التسويق جوه التطبيق أو على `localhost` بيطلع على `MAWRID_APP_URL` (`https://mawrid-trade.com`). للرجوع: رجّع `baseUrl` لـ `location.href` بدون `?` و`#` (16 ديسمبر 2026) |
-| `www/assets/madad-affiliate.ca57b121dc.js` | `RATE_M` و`RATE_A` و`EX_AMT` و`RATE_LINE` و`RATE_EX`: نص عمولة المسوّق ومثالها (عرض بس، لازم يطابق النسب في لوحة الإدارة ← الإعدادات) (16 ديسمبر 2026) |
 
 ## إزالة أي تعديل
 
